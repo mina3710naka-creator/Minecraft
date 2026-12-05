@@ -41,6 +41,7 @@ public class BenchBlock extends Block {
 					return new BenchMenu(id, inv, ContainerLevelAccess.create(level, pos));
 				}
 			});
+			Net.sendAiStatus(sp);
 		}
 		return InteractionResult.SUCCESS;
 	}

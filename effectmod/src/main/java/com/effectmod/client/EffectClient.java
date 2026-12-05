@@ -14,12 +14,22 @@ import net.minecraft.network.chat.Component;
 
 public class EffectClient implements ClientModInitializer {
 
+	public static boolean aiEnabled = false;
+	public static String aiModel = "";
+
 	@Override
 	public void onInitializeClient() {
 		MenuScreens.register(ModContent.BENCH_MENU, BenchScreen::new);
 		ClientPlayNetworking.registerGlobalReceiver(Net.ResultPayload.TYPE, (pl, ctx) -> ctx.client().execute(() -> {
 			if (ctx.client().gui.screen() instanceof BenchScreen s) {
 				s.status(pl.message(), pl.ok());
+			}
+		}));
+		ClientPlayNetworking.registerGlobalReceiver(Net.AiStatusPayload.TYPE, (pl, ctx) -> ctx.client().execute(() -> {
+			aiEnabled = pl.enabled();
+			aiModel = pl.model();
+			if (ctx.client().gui.screen() instanceof BenchScreen s) {
+				s.refreshAiButton();
 			}
 		}));
 		ItemTooltipCallback.EVENT.register((stack, tctx, flag, lines) -> {

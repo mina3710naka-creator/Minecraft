@@ -56,6 +56,7 @@ public final class Parser {
 		THROW("投げ飛ばし", 3, Trigger.HIT), COMBO("コンボ", 4, Trigger.HIT), SOUL_EATER("魂喰らい", 4, Trigger.KILL),
 		MINE_TRAP("地雷", 4, Trigger.USE), SENTRY("砲台", 5, Trigger.USE), HEAL_ZONE("回復結界", 4, Trigger.USE),
 		FIRE_ZONE("炎の領域", 4, Trigger.USE),
+		CUSTOM("AIオリジナル", 4),
 		// ---- 専用(2つずつ)
 		IAI("居合", 4, Trigger.USE, ItemCat.SWORD), WHIRLWIND("旋風斬", 4, Trigger.USE, ItemCat.SWORD),
 		CLEAVE("地割れ", 4, Trigger.USE, ItemCat.AXE), TIMBER("伐採", 3, Trigger.MINE, ItemCat.AXE),
@@ -465,7 +466,7 @@ public final class Parser {
 	}
 
 	/** 置いてよいブロックなら "minecraft:xxx" を返す(ブロックエンティティ・管理用ブロックは不可)。 */
-	private static String usableBlock(String name) {
+	static String usableBlock(String name) {
 		Identifier id = id(name);
 		if (id == null) {
 			return null;
@@ -494,12 +495,17 @@ public final class Parser {
 	public static String label(Entry e) {
 		Trigger t = Trigger.valueOf(e.trigger());
 		Action a = Action.valueOf(e.action());
-		StringBuilder sb = new StringBuilder(t.label).append(" → ").append(a.label);
-		String[] arg = e.arg().split(";");
-		if (a == Action.PLACE && arg.length > 0) {
-			sb.append("「").append(arg[0].replace("minecraft:", "")).append("」");
-		} else if (a == Action.POTION && arg.length > 0) {
-			sb.append("「").append(arg[0]).append("」");
+		StringBuilder sb = new StringBuilder(t.label).append(" → ");
+		if (a == Action.CUSTOM) {
+			sb.append("★").append(CustomSkill.nameOf(e.arg()));
+		} else {
+			sb.append(a.label);
+			String[] arg = e.arg().split(";");
+			if (a == Action.PLACE && arg.length > 0) {
+				sb.append("「").append(arg[0].replace("minecraft:", "")).append("」");
+			} else if (a == Action.POTION && arg.length > 0) {
+				sb.append("「").append(arg[0]).append("」");
+			}
 		}
 		sb.append(" Lv").append(e.power());
 		if (e.seconds() > 0) {

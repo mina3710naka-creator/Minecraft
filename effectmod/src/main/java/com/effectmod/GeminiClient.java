@@ -117,6 +117,54 @@ public final class GeminiClient {
 		return cachedModel == null || cachedModel.isBlank() ? DEFAULT_MODEL : cachedModel;
 	}
 
+	public static synchronized String getMaskedApiKey() {
+		String key = getApiKey();
+		if (key == null || key.isBlank()) {
+			return "未設定";
+		}
+		if (key.length() <= 10) {
+			return "****";
+		}
+		return key.substring(0, 5) + "..." + key.substring(key.length() - 4);
+	}
+
+	public static synchronized int getCacheSize() {
+		loadCache();
+		return cache.size();
+	}
+
+	public static synchronized Path getConfigPath() {
+		return FabricLoader.getInstance().getConfigDir().resolve("effectmod_gemini.txt");
+	}
+
+	public record TestResult(boolean ok, String message) {
+	}
+
+	/** 実際に Gemini API へ疎通確認を行い、設定・キー・モデルの有効性をチェックする。 */
+	public static CompletableFuture<TestResult> testConnectionAsync() {
+		loadConfig();
+		if (!hasApiKey()) {
+			return CompletableFuture.completedFuture(new TestResult(false,
+					"APIキーが未設定です。config/effectmod_gemini.txt を確認してください。"));
+		}
+		String model = getModel();
+		return CompletableFuture.supplyAsync(() -> {
+			long start = System.currentTimeMillis();
+			try {
+				String body = callGeminiApiRaw("Reply with {\"ok\":true} only.", true);
+				long ms = System.currentTimeMillis() - start;
+				String text = extractCandidateText(body);
+				if (text != null) {
+					return new TestResult(true, "AI接続OK! (モデル: " + model + " / 応答: " + ms + "ms)");
+				}
+				return new TestResult(false, "AI応答が不正でした (" + ms + "ms)");
+			} catch (Exception e) {
+				long ms = System.currentTimeMillis() - start;
+				return new TestResult(false, "AI接続失敗 (" + ms + "ms): " + e.getMessage());
+			}
+		});
+	}
+
 	private static synchronized void loadCache() {
 		if (cacheLoaded) {
 			return;
@@ -226,8 +274,10 @@ public final class GeminiClient {
 		String itemInfo = (targetItem == null || targetItem.isEmpty()) ? "なし (汎用アイテム)" : targetItem.getItem().toString();
 
 		return """
-				You are an RPG game ability interpreter for Minecraft.
+				You are an RPG game ability creator & interpreter for Minecraft.
 				Convert the user's arbitrary text into the best matching game ability settings.
+				If an existing single Action in Valid Actions matches well, use it.
+				If the user asks for a NEW, unique, multi-step, or creative effect not covered by a single Valid Action (e.g. combining movement + particles + debuff + sound, backstep, custom visual flair, unusual combinations), set "action": "CUSTOM" and design a brand-new ability in the "custom" object!
 
 				Valid Triggers:
 				%s
@@ -239,25 +289,49 @@ public final class GeminiClient {
 
 				Rules:
 				1. trigger: Choose the most fitting Trigger name from Valid Triggers.
-				2. action: Choose the most fitting Action name from Valid Actions.
-				3. arg: Additional argument if applicable:
-				   - For POTION action: "<potion_id>;<self|target>" (e.g. "speed;self", "poison;target", "regeneration;self", "strength;self", "resistance;self")
-				   - For PLACE action: "<minecraft:block_id>;<FEET|TARGET|WALL|AROUND|FRONT>;<1 for temporary, 0 for permanent>" (e.g. "minecraft:ice;FEET;1")
-				   - Otherwise leave empty string "".
-				4. power: Integer 1 to 5 (or up to 10 for very grand descriptions).
-				5. seconds: Duration in seconds (e.g. 0 to 10).
-				6. chance: Activation probability percentage (integer 1 to 100, default 100).
-				7. cd: Cooldown in game ticks (20 ticks = 1 second, e.g. 0, 40, 100).
+				2. action: Choose a Valid Action name, OR "CUSTOM" to invent a new composite ability.
+				3. arg (only when action is NOT CUSTOM):
+				   - For POTION: "<potion_id>;<self|target>" (e.g. "speed;self", "poison;target", "regeneration;self")
+				   - For PLACE: "<minecraft:block_id>;<FEET|TARGET|WALL|AROUND|FRONT>;<1 for temp, 0 for perm>"
+				   - Otherwise "".
+				4. custom (REQUIRED when action is "CUSTOM", omit otherwise):
+				   {
+				     "name": "<short Japanese skill name, max 12 chars>",
+				     "steps": [ ... 1 to 6 steps ... ]
+				   }
+				   Available step ops:
+				   - {"op":"DAMAGE", "who":"TARGET|NEAR|TARGET_NEAR|FRONT", "radius":4, "amount":5, "kind":"physical|magic|fire|lightning|explosion"}
+				   - {"op":"POTION", "who":"SELF|TARGET|NEAR|ALLY", "id":"<effect_id e.g. speed/invisibility/levitation/blindness/glowing/poison/wither/resistance/regeneration/slow_falling>", "sec":5, "amp":0, "radius":5}
+				   - {"op":"LAUNCH", "who":"SELF|TARGET|NEAR|PULL", "forward":1.2, "up":0.5, "away":1.0, "radius":5} (negative forward = backstep!)
+				   - {"op":"IGNITE", "who":"TARGET|NEAR|TARGET_NEAR", "sec":4, "radius":4}
+				   - {"op":"FREEZE", "who":"TARGET|NEAR|TARGET_NEAR", "sec":4, "radius":4}
+				   - {"op":"HEAL", "who":"SELF|ALLY", "amount":4, "radius":6}
+				   - {"op":"FEED", "amount":4}
+				   - {"op":"CLEANSE"}
+				   - {"op":"LIGHTNING", "where":"TARGET|SELF", "count":1}
+				   - {"op":"EXPLODE", "where":"TARGET|SELF", "radius":3.5, "amount":6}
+				   - {"op":"FIREBALL", "count":1}
+				   - {"op":"TELEPORT", "mode":"FORWARD|BEHIND", "dist":8}
+				   - {"op":"PLACE", "id":"minecraft:<block_id>", "where":"FEET|TARGET|AROUND|WALL|FRONT", "temp":true, "sec":8}
+				   - {"op":"FIREWORK", "count":1}
+				   - {"op":"SUMMON_WOLF", "sec":20}
+				   - {"op":"REPAIR", "amount":10}
+				   - {"op":"PARTICLE", "where":"SELF|TARGET|FRONT|LINE", "id":"<particle_id e.g. cherry_leaves/soul_fire_flame/end_rod/sonic_boom/heart/portal/snowflake/dragon_breath/witch/electric_spark>", "shape":"burst|ring|line|rise", "count":24, "radius":2.5}
+				   - {"op":"SOUND", "id":"<sound_id e.g. entity.ender_dragon.growl/block.amethyst_block.chime/entity.enderman.teleport/block.bell.use/entity.lightning_bolt.thunder>", "pitch":1.0}
+				5. power: Integer 1 to 5 (or up to 10 for very grand descriptions).
+				6. seconds: Duration in seconds (0 to 10).
+				7. chance: Activation probability percentage (1 to 100, default 100).
+				8. cd: Cooldown in game ticks (20 ticks = 1 second, e.g. 0, 40, 100).
 
-				Output MUST be ONLY valid JSON matching this schema:
+				Output MUST be ONLY valid JSON:
 				{
 				  "trigger": "TRIGGER_NAME",
-				  "action": "ACTION_NAME",
+				  "action": "ACTION_NAME_OR_CUSTOM",
 				  "arg": "",
 				  "power": 3,
 				  "seconds": 0,
 				  "chance": 100,
-				  "cd": 0
+				  "cd": 40
 				}
 
 				User text: %s
@@ -265,6 +339,10 @@ public final class GeminiClient {
 	}
 
 	private static String callGeminiApi(String prompt) throws IOException, InterruptedException {
+		return callGeminiApiRaw(prompt, false);
+	}
+
+	private static String callGeminiApiRaw(String prompt, boolean isTest) throws IOException, InterruptedException {
 		String key = getApiKey();
 		String model = getModel();
 		String url = "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent";
@@ -294,7 +372,7 @@ public final class GeminiClient {
 				.header("Content-Type", "application/json; charset=UTF-8")
 				.header("x-goog-api-key", key)
 				.POST(HttpRequest.BodyPublishers.ofString(GSON.toJson(payload), StandardCharsets.UTF_8))
-				.timeout(Duration.ofSeconds(15))
+				.timeout(Duration.ofSeconds(isTest ? 10 : 20))
 				.build();
 
 		HttpResponse<String> resp = HTTP.send(req, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
@@ -385,6 +463,25 @@ public final class GeminiClient {
 			}
 			if (!act.usableOn(targetItem)) {
 				return null;
+			}
+
+			if (act == Parser.Action.CUSTOM) {
+				String customJson = null;
+				if (obj.has("custom") && obj.get("custom").isJsonObject()) {
+					customJson = CustomSkill.sanitizeAndSerialize(obj.getAsJsonObject("custom"));
+				} else if (!arg.isEmpty()) {
+					try {
+						JsonElement customElem = JsonParser.parseString(arg);
+						if (customElem.isJsonObject()) {
+							customJson = CustomSkill.sanitizeAndSerialize(customElem.getAsJsonObject());
+						}
+					} catch (Exception ignored) {
+					}
+				}
+				if (customJson == null) {
+					return null;
+				}
+				arg = customJson;
 			}
 
 			power = Math.max(1, Math.min(10, power));

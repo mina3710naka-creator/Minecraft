@@ -285,6 +285,7 @@ public final class Runner {
 			}
 			case POTION -> potion(p, lv, e, target);
 			case PLACE -> place(p, lv, e, target);
+			case CUSTOM -> CustomSkill.run(p, lv, e, target, stack);
 			default -> Skills.run(p, lv, e, target, stack, Parser.Action.valueOf(e.action()));
 		}
 	}
@@ -311,7 +312,7 @@ public final class Runner {
 		sound(lv, p.position(), SoundEvents.PLAYER_ATTACK_SWEEP, 1f, 1.2f);
 	}
 
-	private static void blink(ServerPlayer p, ServerLevel lv, double dist, Vec3 look) {
+	static void blink(ServerPlayer p, ServerLevel lv, double dist, Vec3 look) {
 		Vec3 from = p.position();
 		Vec3 best = null;
 		for (double d = 0.5; d <= dist; d += 0.5) {
@@ -353,7 +354,7 @@ public final class Runner {
 		}
 	}
 
-	private static void place(ServerPlayer p, ServerLevel lv, Entry e, LivingEntity target) {
+	static void place(ServerPlayer p, ServerLevel lv, Entry e, LivingEntity target) {
 		String[] a = e.arg().split(";");
 		Identifier id = Identifier.tryParse(a[0]);
 		Block b = id == null ? null : BuiltInRegistries.BLOCK.get(id).map(Holder::value).orElse(null);

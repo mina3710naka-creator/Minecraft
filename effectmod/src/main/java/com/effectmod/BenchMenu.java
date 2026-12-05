@@ -50,8 +50,26 @@ public class BenchMenu extends AbstractContainerMenu {
 		return input.getItem(0);
 	}
 
-	/** クライアントからの操作(mode 0 = 文章で付与, 1 = 全部消す, 2 = text 番目の効果を消す)。 */
+	/** クライアントからの操作(mode 0 = 文章で付与, 1 = 全部消す, 2 = text 番目の効果を消す, 3 = AI接続確認)。 */
 	public void apply(ServerPlayer p, int mode, String text) {
+		if (mode == 3) {
+			GeminiClient.reloadConfig();
+			Net.sendAiStatus(p);
+			if (!GeminiClient.hasApiKey()) {
+				reply(p, "AI未設定: config/effectmod_gemini.txt にキーを入れてください", false);
+				return;
+			}
+			reply(p, "AI接続を確認中... (" + GeminiClient.getModel() + ")", true);
+			GeminiClient.testConnectionAsync().thenAccept(res -> {
+				p.level().getServer().execute(() -> {
+					if (p.containerMenu != this) {
+						return;
+					}
+					reply(p, res.message(), res.ok());
+				});
+			});
+			return;
+		}
 		ItemStack st = input.getItem(0);
 		if (st.isEmpty()) {
 			reply(p, "効果を付けるアイテムを左のスロットに入れてください", false);

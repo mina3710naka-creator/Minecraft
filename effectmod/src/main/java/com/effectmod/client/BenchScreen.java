@@ -28,6 +28,7 @@ public class BenchScreen extends AbstractContainerScreen<BenchMenu> {
 	private static final int PER_PAGE = COLS * ROWS;
 
 	private EditBox box;
+	private Button aiButton;
 	private int page;
 	private List<String[]> presets = List.of();
 	private String lastKey = "";
@@ -43,6 +44,12 @@ public class BenchScreen extends AbstractContainerScreen<BenchMenu> {
 	public void status(String msg, boolean ok) {
 		this.status = msg;
 		this.statusOk = ok;
+	}
+
+	public void refreshAiButton() {
+		if (aiButton != null) {
+			aiButton.setMessage(Component.literal(EffectClient.aiEnabled ? "AI:ON確認" : "AI:未設定"));
+		}
 	}
 
 	@Override
@@ -92,6 +99,10 @@ public class BenchScreen extends AbstractContainerScreen<BenchMenu> {
 		addRenderableWidget(Button.builder(Component.literal("全削除"), b -> {
 			ClientPlayNetworking.send(new Net.ApplyPayload(1, ""));
 		}).bounds(x + 50, y + 112, 44, 16).build());
+		aiButton = addRenderableWidget(Button.builder(
+				Component.literal(EffectClient.aiEnabled ? "AI:ON確認" : "AI:未設定"),
+				b -> ClientPlayNetworking.send(new Net.ApplyPayload(3, "")))
+				.bounds(x + 188, y + 113, 60, 14).build());
 	}
 
 	private String itemKey() {
@@ -144,6 +155,12 @@ public class BenchScreen extends AbstractContainerScreen<BenchMenu> {
 		g.text(font, "付与できる数 " + BenchMenu.MAX_EFFECTS + "個まで", x + 8, y + 43, 0xFF8f86a8, false);
 		if (menu.target().isEmpty()) {
 			g.text(font, "アイテムを入れると専用の効果が出ます", x + 100, y + 8, 0xFFd9b8ff, false);
+		} else {
+			String aiInfo = EffectClient.aiEnabled
+					? "AI: 有効 (" + EffectClient.aiModel + ")"
+					: "AI: 未設定 (定型文のみ)";
+			g.text(font, font.plainSubstrByWidth(aiInfo, 150), x + 100, y + 8,
+					EffectClient.aiEnabled ? 0xFF9be89b : 0xFF8f86a8, false);
 		}
 
 		// いま付いている効果
@@ -171,6 +188,9 @@ public class BenchScreen extends AbstractContainerScreen<BenchMenu> {
 			if (r.ok()) {
 				g.text(font, font.plainSubstrByWidth("解釈: " + Parser.label(r.entry()) + "  (必要Lv" + Parser.cost(r.entry()) + ")", 244),
 						x + 8, y + 155, 0xFF9be89b, false);
+			} else if (EffectClient.aiEnabled && v.length() <= Parser.MAX_TEXT && !r.error().contains("専用です")) {
+				g.text(font, font.plainSubstrByWidth("AI自動解釈: 「付与」を押すとAIが効果を作成します", 244),
+						x + 8, y + 155, 0xFF7fd8ff, false);
 			} else {
 				g.text(font, font.plainSubstrByWidth("解釈できません: " + r.error(), 244), x + 8, y + 155, 0xFFff9b9b, false);
 			}
