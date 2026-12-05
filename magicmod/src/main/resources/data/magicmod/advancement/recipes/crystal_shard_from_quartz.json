@@ -4,7 +4,7 @@
     "has_the_recipe": {
       "trigger": "minecraft:recipe_unlocked",
       "conditions": {
-        "recipe": "magicmod:crystal_shard_from_quartz"
+        "recipes": "magicmod:crystal_shard_from_quartz"
       }
     },
     "has_item": {

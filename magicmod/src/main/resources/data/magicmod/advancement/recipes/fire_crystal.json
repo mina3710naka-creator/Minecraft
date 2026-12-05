@@ -4,7 +4,7 @@
     "has_the_recipe": {
       "trigger": "minecraft:recipe_unlocked",
       "conditions": {
-        "recipe": "magicmod:fire_crystal"
+        "recipes": "magicmod:fire_crystal"
       }
     },
     "has_item": {

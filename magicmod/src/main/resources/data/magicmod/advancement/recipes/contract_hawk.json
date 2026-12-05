@@ -4,7 +4,7 @@
     "has_the_recipe": {
       "trigger": "minecraft:recipe_unlocked",
       "conditions": {
-        "recipe": "magicmod:contract_hawk"
+        "recipes": "magicmod:contract_hawk"
       }
     },
     "has_item": {

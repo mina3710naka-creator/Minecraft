@@ -4,7 +4,7 @@
     "has_the_recipe": {
       "trigger": "minecraft:recipe_unlocked",
       "conditions": {
-        "recipe": "magicmod:silver_wand"
+        "recipes": "magicmod:silver_wand"
       }
     },
     "has_item": {

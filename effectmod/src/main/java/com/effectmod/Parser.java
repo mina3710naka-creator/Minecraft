@@ -350,7 +350,7 @@ public final class Parser {
 		}
 		if (action == null) {
 			// Geminiのキャッシュを確認
-			Entry cached = GeminiClient.getCached(raw);
+			Entry cached = GeminiClient.getCached(raw, item);
 			if (cached != null) {
 				return new Result(cached, null);
 			}

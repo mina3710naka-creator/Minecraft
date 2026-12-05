@@ -82,8 +82,10 @@ final class EffectCommands {
 						})))
 				.then(Commands.literal("gemini")
 						.then(Commands.literal("reload").executes(c -> {
-							GeminiClient.loadConfig();
-							return msg(c, "Gemini設定を再読み込みしました。(APIキー設定: " + (GeminiClient.hasApiKey() ? "あり" : "なし") + ")", ChatFormatting.AQUA);
+							GeminiClient.reloadConfig();
+							return msg(c, "Gemini設定を再読み込みしました。(APIキー: "
+									+ (GeminiClient.hasApiKey() ? "あり" : "なし")
+									+ " / モデル: " + GeminiClient.getModel() + ")", ChatFormatting.AQUA);
 						})))
 				.then(Commands.literal("clear").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(c -> {
 					ItemStack st = c.getSource().getPlayerOrException().getMainHandItem();

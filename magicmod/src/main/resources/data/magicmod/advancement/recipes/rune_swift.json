@@ -4,7 +4,7 @@
     "has_the_recipe": {
       "trigger": "minecraft:recipe_unlocked",
       "conditions": {
-        "recipe": "magicmod:rune_swift"
+        "recipes": "magicmod:rune_swift"
       }
     },
     "has_item": {

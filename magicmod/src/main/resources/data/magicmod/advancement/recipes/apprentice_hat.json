@@ -4,7 +4,7 @@
     "has_the_recipe": {
       "trigger": "minecraft:recipe_unlocked",
       "conditions": {
-        "recipe": "magicmod:apprentice_hat"
+        "recipes": "magicmod:apprentice_hat"
       }
     },
     "has_item": {

@@ -4,7 +4,7 @@
     "has_the_recipe": {
       "trigger": "minecraft:recipe_unlocked",
       "conditions": {
-        "recipe": "magicmod:omnis_heart"
+        "recipes": "magicmod:omnis_heart"
       }
     },
     "has_item": {

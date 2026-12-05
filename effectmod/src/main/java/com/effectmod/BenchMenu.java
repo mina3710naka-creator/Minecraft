@@ -96,12 +96,13 @@ public class BenchMenu extends AbstractContainerMenu {
 		}
 		Parser.Result r = Parser.parse(text, st);
 		if (r.ok()) {
-			applyEntry(p, cur, st, r.entry());
+			applyEntry(p, st, r.entry());
 			return;
 		}
 
 		// 定番キーワードで解釈できなかった場合、Gemini APIキーがあれば非同期で自動解釈
-		if (GeminiClient.hasApiKey()) {
+		// (空入力や文字数上限超過の場合はそのままエラーを返す)
+		if (text != null && !text.isBlank() && text.length() <= Parser.MAX_TEXT && GeminiClient.hasApiKey()) {
 			reply(p, "AIが文章を解釈中...", true);
 			GeminiClient.interpretAsync(text, st).thenAccept(aiResult -> {
 				p.level().getServer().execute(() -> {
@@ -113,7 +114,7 @@ public class BenchMenu extends AbstractContainerMenu {
 						reply(p, aiResult.error(), false);
 						return;
 					}
-					applyEntry(p, cur, st, aiResult.entry());
+					applyEntry(p, st, aiResult.entry());
 				});
 			});
 			return;
@@ -122,7 +123,12 @@ public class BenchMenu extends AbstractContainerMenu {
 		reply(p, r.error(), false);
 	}
 
-	private void applyEntry(ServerPlayer p, List<Entry> cur, ItemStack st, Entry entry) {
+	private void applyEntry(ServerPlayer p, ItemStack st, Entry entry) {
+		List<Entry> cur = new ArrayList<>(st.getOrDefault(ModContent.EFFECTS, List.<Entry>of()));
+		if (cur.size() >= MAX_EFFECTS) {
+			reply(p, "1つのアイテムに付けられる効果は " + MAX_EFFECTS + " 個までです(「全削除」で消せます)", false);
+			return;
+		}
 		int cost = Parser.cost(entry);
 		boolean free = p.hasInfiniteMaterials();
 		if (!free && p.experienceLevel < cost) {

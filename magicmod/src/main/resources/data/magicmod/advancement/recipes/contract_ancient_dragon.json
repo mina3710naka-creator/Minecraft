@@ -4,7 +4,7 @@
     "has_the_recipe": {
       "trigger": "minecraft:recipe_unlocked",
       "conditions": {
-        "recipe": "magicmod:contract_ancient_dragon"
+        "recipes": "magicmod:contract_ancient_dragon"
       }
     },
     "has_item": {

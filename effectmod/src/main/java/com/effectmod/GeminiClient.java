@@ -16,6 +16,12 @@ import java.util.concurrent.CompletableFuture;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import com.google.gson.Gson;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.world.item.ItemStack;
 
@@ -25,7 +31,8 @@ import net.minecraft.world.item.ItemStack;
  */
 public final class GeminiClient {
 
-	private static final String DEFAULT_MODEL = "gemini-2.5-flash";
+	public static final String DEFAULT_MODEL = "gemini-3.5-flash-lite";
+	private static final Gson GSON = new Gson();
 	private static final HttpClient HTTP = HttpClient.newBuilder()
 			.connectTimeout(Duration.ofSeconds(10))
 			.build();
@@ -38,15 +45,15 @@ public final class GeminiClient {
 	private static boolean cacheLoaded = false;
 
 	private static final Pattern JSON_BLOCK = Pattern.compile("```(?:json)?\\s*([\\s\\S]*?)\\s*```", Pattern.CASE_INSENSITIVE);
-	private static final Pattern FIELD_TRIGGER = Pattern.compile("\"trigger\"\\s*:\\s*\"([^\"]+)\"", Pattern.CASE_INSENSITIVE);
-	private static final Pattern FIELD_ACTION = Pattern.compile("\"action\"\\s*:\\s*\"([^\"]+)\"", Pattern.CASE_INSENSITIVE);
-	private static final Pattern FIELD_ARG = Pattern.compile("\"arg\"\\s*:\\s*\"([^\"]*)\"", Pattern.CASE_INSENSITIVE);
-	private static final Pattern FIELD_POWER = Pattern.compile("\"power\"\\s*:\\s*(\\d+)", Pattern.CASE_INSENSITIVE);
-	private static final Pattern FIELD_SECONDS = Pattern.compile("\"seconds\"\\s*:\\s*(\\d+)", Pattern.CASE_INSENSITIVE);
-	private static final Pattern FIELD_CHANCE = Pattern.compile("\"chance\"\\s*:\\s*(\\d+)", Pattern.CASE_INSENSITIVE);
-	private static final Pattern FIELD_CD = Pattern.compile("\"cd\"\\s*:\\s*(\\d+)", Pattern.CASE_INSENSITIVE);
 
 	private GeminiClient() {
+	}
+
+	public static synchronized void reloadConfig() {
+		configLoaded = false;
+		cachedApiKey = null;
+		cachedModel = DEFAULT_MODEL;
+		loadConfig();
 	}
 
 	public static synchronized void loadConfig() {
@@ -62,10 +69,11 @@ public final class GeminiClient {
 				Files.writeString(f, String.join("\n",
 						"# Gemini API の設定ファイル",
 						"# Google AI Studio (無料) で API キーを取得して貼り付けてください: https://aistudio.google.com/",
-						"# 従来の AIza... 形式および最新の Auth Key (AQ... 形式) の両方に対応しています。",
+						"# 最新の Auth Key (AQ. 形式) および従来の AIza... 形式の両方に対応しています。",
+						"# モデル例: gemini-3.5-flash-lite (無料枠推奨・高速) / gemini-3.8-flash (高精度)",
 						"",
 						"GEMINI_API_KEY=",
-						"GEMINI_MODEL=gemini-2.5-flash",
+						"GEMINI_MODEL=" + DEFAULT_MODEL,
 						"") + "\n", StandardCharsets.UTF_8);
 			}
 			for (String line : Files.readAllLines(f, StandardCharsets.UTF_8)) {
@@ -78,6 +86,9 @@ public final class GeminiClient {
 					String key = t.substring(0, eq).strip().toUpperCase(Locale.ROOT);
 					String val = t.substring(eq + 1).strip();
 					if (key.equals("GEMINI_API_KEY") || key.equals("API_KEY")) {
+						if (val.startsWith("Bearer ")) {
+							val = val.substring("Bearer ".length()).strip();
+						}
 						cachedApiKey = val.isEmpty() ? null : val;
 					} else if (key.equals("GEMINI_MODEL") || key.equals("MODEL")) {
 						if (!val.isEmpty()) {
@@ -101,6 +112,11 @@ public final class GeminiClient {
 		return cachedApiKey;
 	}
 
+	public static synchronized String getModel() {
+		loadConfig();
+		return cachedModel == null || cachedModel.isBlank() ? DEFAULT_MODEL : cachedModel;
+	}
+
 	private static synchronized void loadCache() {
 		if (cacheLoaded) {
 			return;
@@ -122,10 +138,10 @@ public final class GeminiClient {
 		}
 	}
 
-	private static synchronized void saveCache(String text, String json) {
+	private static synchronized void saveCache(String key, String compactJson) {
 		try {
 			loadCache();
-			cache.put(text.strip(), json.strip());
+			cache.put(key.strip(), compactJson.strip());
 			Path f = FabricLoader.getInstance().getConfigDir().resolve("effectmod_gemini_cache.txt");
 			StringBuilder sb = new StringBuilder();
 			for (Map.Entry<String, String> entry : cache.entrySet()) {
@@ -137,11 +153,17 @@ public final class GeminiClient {
 		}
 	}
 
-	public static synchronized Entry getCached(String text) {
+	public static synchronized Entry getCached(String text, ItemStack targetItem) {
 		loadCache();
+		if (text == null || text.isBlank()) {
+			return null;
+		}
 		String rawJson = cache.get(text.strip());
 		if (rawJson != null) {
-			return parseJsonToEntry(text, rawJson);
+			Entry e = parseEntryJson(text, rawJson, targetItem);
+			if (e != null) {
+				return e;
+			}
 		}
 		return null;
 	}
@@ -156,7 +178,7 @@ public final class GeminiClient {
 		}
 
 		// キャッシュにある場合は即座に返す
-		Entry cached = getCached(text);
+		Entry cached = getCached(text, targetItem);
 		if (cached != null) {
 			return CompletableFuture.completedFuture(new Parser.Result(cached, null));
 		}
@@ -169,14 +191,17 @@ public final class GeminiClient {
 		return CompletableFuture.supplyAsync(() -> {
 			try {
 				String prompt = buildPrompt(text, targetItem);
-				String responseJson = callGeminiApi(prompt);
-				Entry entry = parseJsonToEntry(text, responseJson);
-				if (entry != null) {
-					saveCache(text, responseJson);
-					return new Parser.Result(entry, null);
-				} else {
-					return new Parser.Result(null, "Gemini の解釈結果の解析に失敗しました: " + responseJson);
+				String apiBody = callGeminiApi(prompt);
+				String modelJsonText = extractCandidateText(apiBody);
+				if (modelJsonText == null) {
+					return new Parser.Result(null, "Gemini の応答からテキストを取り出せませんでした");
 				}
+				Entry entry = parseEntryJson(text, modelJsonText, targetItem);
+				if (entry != null) {
+					saveCache(text, toCompactJson(entry));
+					return new Parser.Result(entry, null);
+				}
+				return new Parser.Result(null, "Gemini の解釈結果の解析に失敗しました");
 			} catch (Exception e) {
 				EffectMod.LOGGER.error("Gemini API の呼び出しエラー: {}", e.getMessage(), e);
 				return new Parser.Result(null, "AI解釈エラー: " + e.getMessage());
@@ -187,11 +212,10 @@ public final class GeminiClient {
 	private static String buildPrompt(String userText, ItemStack targetItem) {
 		StringBuilder actionsList = new StringBuilder();
 		for (Parser.Action a : Parser.Action.values()) {
-			actionsList.append(a.name()).append(" (").append(a.label).append(")");
-			if (!a.cats.isEmpty()) {
-				actionsList.append(" [専用]");
+			if (!a.usableOn(targetItem)) {
+				continue;
 			}
-			actionsList.append(", ");
+			actionsList.append(a.name()).append(" (").append(a.label).append("), ");
 		}
 
 		StringBuilder triggersList = new StringBuilder();
@@ -208,16 +232,16 @@ public final class GeminiClient {
 				Valid Triggers:
 				%s
 
-				Valid Actions:
+				Valid Actions (available for this item):
 				%s
 
 				Target Item: %s
 
 				Rules:
-				1. trigger: Choose the most fitting Trigger name (e.g. HIT, HURT, USE, KILL, MOVE, PASSIVE, JUMP, LAND).
-				2. action: Choose the most fitting Action name from the valid actions.
+				1. trigger: Choose the most fitting Trigger name from Valid Triggers.
+				2. action: Choose the most fitting Action name from Valid Actions.
 				3. arg: Additional argument if applicable:
-				   - For POTION action: "<potion_id>;<self|target>" (e.g. "speed;self", "poison;target", "regeneration;self", "strength;self")
+				   - For POTION action: "<potion_id>;<self|target>" (e.g. "speed;self", "poison;target", "regeneration;self", "strength;self", "resistance;self")
 				   - For PLACE action: "<minecraft:block_id>;<FEET|TARGET|WALL|AROUND|FRONT>;<1 for temporary, 0 for permanent>" (e.g. "minecraft:ice;FEET;1")
 				   - Otherwise leave empty string "".
 				4. power: Integer 1 to 5 (or up to 10 for very grand descriptions).
@@ -225,7 +249,7 @@ public final class GeminiClient {
 				6. chance: Activation probability percentage (integer 1 to 100, default 100).
 				7. cd: Cooldown in game ticks (20 ticks = 1 second, e.g. 0, 40, 100).
 
-				Output MUST be ONLY valid JSON matching this schema, no extra commentary or markdown:
+				Output MUST be ONLY valid JSON matching this schema:
 				{
 				  "trigger": "TRIGGER_NAME",
 				  "action": "ACTION_NAME",
@@ -236,58 +260,115 @@ public final class GeminiClient {
 				  "cd": 0
 				}
 
-				User text: "%s"
-				""".formatted(triggersList, actionsList, itemInfo, escapeJson(userText));
+				User text: %s
+				""".formatted(triggersList, actionsList, itemInfo, GSON.toJson(userText));
 	}
 
 	private static String callGeminiApi(String prompt) throws IOException, InterruptedException {
 		String key = getApiKey();
-		String model = cachedModel == null || cachedModel.isBlank() ? DEFAULT_MODEL : cachedModel;
+		String model = getModel();
 		String url = "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent";
 
-		String requestBody = "{\"contents\":[{\"parts\":[{\"text\":\"" + escapeJson(prompt) + "\"}]}]}";
+		JsonObject part = new JsonObject();
+		part.addProperty("text", prompt);
+		JsonArray parts = new JsonArray();
+		parts.add(part);
 
-		HttpRequest.Builder builder = HttpRequest.newBuilder()
+		JsonObject content = new JsonObject();
+		content.add("parts", parts);
+		JsonArray contents = new JsonArray();
+		contents.add(content);
+
+		JsonObject genConfig = new JsonObject();
+		genConfig.addProperty("responseMimeType", "application/json");
+		genConfig.addProperty("temperature", 0.2);
+
+		JsonObject payload = new JsonObject();
+		payload.add("contents", contents);
+		payload.add("generationConfig", genConfig);
+
+		// ネイティブの Gemini API エンドポイントでは AQ. 形式・AIza 形式ともに x-goog-api-key ヘッダーで認証する
+		// (Authorization: Bearer を付けると AQ. キーでも OAuth トークンとして扱われ 401 エラーになるため使用しない)
+		HttpRequest req = HttpRequest.newBuilder()
+				.uri(URI.create(url))
 				.header("Content-Type", "application/json; charset=UTF-8")
-				.POST(HttpRequest.BodyPublishers.ofString(requestBody, StandardCharsets.UTF_8))
-				.timeout(Duration.ofSeconds(15));
-
-		// AQ. (認可キー) および Bearer 認証形式に対応、従来の AIza... 形式もヘッダーとクエリの両方で安全にフォールバック
-		if (key.startsWith("AQ.") || key.startsWith("Bearer ") || !key.startsWith("AIza")) {
-			String token = key.startsWith("Bearer ") ? key : "Bearer " + key;
-			builder.uri(URI.create(url))
-					.header("Authorization", token)
-					.header("x-goog-api-key", key);
-		} else {
-			builder.uri(URI.create(url + "?key=" + key))
-					.header("x-goog-api-key", key);
-		}
-
-		HttpRequest req = builder.build();
+				.header("x-goog-api-key", key)
+				.POST(HttpRequest.BodyPublishers.ofString(GSON.toJson(payload), StandardCharsets.UTF_8))
+				.timeout(Duration.ofSeconds(15))
+				.build();
 
 		HttpResponse<String> resp = HTTP.send(req, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
 		if (resp.statusCode() < 200 || resp.statusCode() >= 300) {
-			throw new IOException("HTTP " + resp.statusCode() + " " + resp.body());
+			throw new IOException("HTTP " + resp.statusCode() + " (model=" + model + "): " + extractApiError(resp.body()));
 		}
 		return resp.body();
 	}
 
-	private static Entry parseJsonToEntry(String originalText, String geminiResponse) {
+	private static String extractApiError(String body) {
 		try {
-			String json = geminiResponse;
-			// マークダウンコードブロックがある場合は中身を抽出
-			Matcher mBlock = JSON_BLOCK.matcher(json);
+			JsonObject obj = JsonParser.parseString(body).getAsJsonObject();
+			if (obj.has("error") && obj.get("error").isJsonObject()) {
+				JsonObject err = obj.getAsJsonObject("error");
+				if (err.has("message")) {
+					return err.get("message").getAsString();
+				}
+			}
+		} catch (Exception ignored) {
+		}
+		return body.length() > 160 ? body.substring(0, 160) + "..." : body;
+	}
+
+	private static String extractCandidateText(String apiBody) {
+		try {
+			JsonObject root = JsonParser.parseString(apiBody).getAsJsonObject();
+			JsonArray candidates = root.getAsJsonArray("candidates");
+			if (candidates == null || candidates.isEmpty()) {
+				return null;
+			}
+			JsonObject content = candidates.get(0).getAsJsonObject().getAsJsonObject("content");
+			if (content == null) {
+				return null;
+			}
+			JsonArray parts = content.getAsJsonArray("parts");
+			if (parts == null || parts.isEmpty()) {
+				return null;
+			}
+			return parts.get(0).getAsJsonObject().get("text").getAsString();
+		} catch (Exception e) {
+			EffectMod.LOGGER.warn("Failed to extract candidate text from Gemini response: " + apiBody, e);
+			return null;
+		}
+	}
+
+	private static Entry parseEntryJson(String originalText, String jsonText, ItemStack targetItem) {
+		try {
+			String clean = jsonText.trim();
+			Matcher mBlock = JSON_BLOCK.matcher(clean);
 			if (mBlock.find()) {
-				json = mBlock.group(1);
+				clean = mBlock.group(1).trim();
 			}
 
-			String trigger = extractString(FIELD_TRIGGER, json, "USE");
-			String action = extractString(FIELD_ACTION, json, "SLASH");
-			String arg = extractString(FIELD_ARG, json, "");
-			int power = extractInt(FIELD_POWER, json, 1);
-			int seconds = extractInt(FIELD_SECONDS, json, 0);
-			int chance = extractInt(FIELD_CHANCE, json, 100);
-			int cd = extractInt(FIELD_CD, json, 0);
+			JsonElement elem = JsonParser.parseString(clean);
+			// 旧キャッシュ形式(APIレスポンス全体が保存されていた場合)への互換対応
+			if (elem.isJsonObject() && elem.getAsJsonObject().has("candidates")) {
+				String inner = extractCandidateText(clean);
+				if (inner == null) {
+					return null;
+				}
+				return parseEntryJson(originalText, inner, targetItem);
+			}
+			if (!elem.isJsonObject()) {
+				return null;
+			}
+
+			JsonObject obj = elem.getAsJsonObject();
+			String trigger = getString(obj, "trigger", "USE");
+			String action = getString(obj, "action", "SLASH");
+			String arg = getString(obj, "arg", "");
+			int power = getInt(obj, "power", 1);
+			int seconds = getInt(obj, "seconds", 0);
+			int chance = getInt(obj, "chance", 100);
+			int cd = getInt(obj, "cd", 0);
 
 			// バリデーション
 			try {
@@ -296,10 +377,14 @@ public final class GeminiClient {
 				trigger = Parser.Trigger.USE.name();
 			}
 
+			Parser.Action act;
 			try {
-				Parser.Action.valueOf(action);
+				act = Parser.Action.valueOf(action);
 			} catch (IllegalArgumentException e) {
-				action = Parser.Action.SLASH.name();
+				act = Parser.Action.SLASH;
+			}
+			if (!act.usableOn(targetItem)) {
+				return null;
 			}
 
 			power = Math.max(1, Math.min(10, power));
@@ -307,53 +392,39 @@ public final class GeminiClient {
 			chance = Math.max(1, Math.min(100, chance));
 			cd = Math.max(0, Math.min(1200, cd));
 
-			return new Entry(originalText.strip(), trigger, action, arg, power, seconds, chance, cd);
+			return new Entry(originalText.strip(), trigger, act.name(), arg, power, seconds, chance, cd);
 		} catch (Exception e) {
-			EffectMod.LOGGER.warn("Failed to parse Gemini JSON: " + geminiResponse, e);
+			EffectMod.LOGGER.warn("Failed to parse Gemini JSON: " + jsonText, e);
 			return null;
 		}
 	}
 
-	private static String extractString(Pattern p, String s, String def) {
-		Matcher m = p.matcher(s);
-		return m.find() ? m.group(1).trim() : def;
+	private static String toCompactJson(Entry e) {
+		JsonObject obj = new JsonObject();
+		obj.addProperty("trigger", e.trigger());
+		obj.addProperty("action", e.action());
+		obj.addProperty("arg", e.arg());
+		obj.addProperty("power", e.power());
+		obj.addProperty("seconds", e.seconds());
+		obj.addProperty("chance", e.chance());
+		obj.addProperty("cd", e.cd());
+		return GSON.toJson(obj);
 	}
 
-	private static int extractInt(Pattern p, String s, int def) {
-		Matcher m = p.matcher(s);
-		if (m.find()) {
-			try {
-				return Integer.parseInt(m.group(1));
-			} catch (NumberFormatException ignored) {
-			}
+	private static String getString(JsonObject obj, String key, String def) {
+		if (obj.has(key) && !obj.get(key).isJsonNull()) {
+			return obj.get(key).getAsString().trim();
 		}
 		return def;
 	}
 
-	private static String escapeJson(String s) {
-		if (s == null) {
-			return "";
-		}
-		StringBuilder sb = new StringBuilder();
-		for (int i = 0; i < s.length(); i++) {
-			char c = s.charAt(i);
-			switch (c) {
-				case '"' -> sb.append("\\\"");
-				case '\\' -> sb.append("\\\\");
-				case '\b' -> sb.append("\\b");
-				case '\f' -> sb.append("\\f");
-				case '\n' -> sb.append("\\n");
-				case '\r' -> sb.append("\\r");
-				case '\t' -> sb.append("\\t");
-				default -> {
-					if (c < ' ') {
-						sb.append(String.format("\\u%04x", (int) c));
-					} else {
-						sb.append(c);
-					}
-				}
+	private static int getInt(JsonObject obj, String key, int def) {
+		if (obj.has(key) && !obj.get(key).isJsonNull()) {
+			try {
+				return obj.get(key).getAsInt();
+			} catch (Exception ignored) {
 			}
 		}
-		return sb.toString();
+		return def;
 	}
 }

@@ -4,7 +4,7 @@
     "has_the_recipe": {
       "trigger": "minecraft:recipe_unlocked",
       "conditions": {
-        "recipe": "magicmod:rune_iron_wall"
+        "recipes": "magicmod:rune_iron_wall"
       }
     },
     "has_item": {

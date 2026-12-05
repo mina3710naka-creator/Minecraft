@@ -4,7 +4,7 @@
     "has_the_recipe": {
       "trigger": "minecraft:recipe_unlocked",
       "conditions": {
-        "recipe": "magicmod:magic_guide"
+        "recipes": "magicmod:magic_guide"
       }
     },
     "has_item": {

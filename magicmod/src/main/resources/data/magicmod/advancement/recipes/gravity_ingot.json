@@ -4,7 +4,7 @@
     "has_the_recipe": {
       "trigger": "minecraft:recipe_unlocked",
       "conditions": {
-        "recipe": "magicmod:gravity_ingot"
+        "recipes": "magicmod:gravity_ingot"
       }
     },
     "has_item": {

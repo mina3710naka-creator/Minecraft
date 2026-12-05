@@ -4,7 +4,7 @@
     "has_the_recipe": {
       "trigger": "minecraft:recipe_unlocked",
       "conditions": {
-        "recipe": "magicmod:long_sword"
+        "recipes": "magicmod:long_sword"
       }
     },
     "has_item": {

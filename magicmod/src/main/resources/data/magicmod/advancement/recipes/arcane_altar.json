@@ -4,7 +4,7 @@
     "has_the_recipe": {
       "trigger": "minecraft:recipe_unlocked",
       "conditions": {
-        "recipe": "magicmod:arcane_altar"
+        "recipes": "magicmod:arcane_altar"
       }
     },
     "has_item": {

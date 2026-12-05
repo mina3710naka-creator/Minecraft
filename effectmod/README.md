@@ -138,8 +138,9 @@
 2. 初回起動で生成される `config/effectmod_gemini.txt` を開き、APIキーを設定します。
    ```properties
    GEMINI_API_KEY=AQ... (または AIzaSy...)
-   GEMINI_MODEL=gemini-2.5-flash
+   GEMINI_MODEL=gemini-3.5-flash-lite
    ```
+   ※ `gemini-2.5-flash` は 2026年12月1日をもって非推奨化されたため、現在は高速・低遅延で無料枠でも安定している `gemini-3.5-flash-lite`（または高精度な `gemini-3.8-flash`）を推奨します。
 3. 付与台で「ピンチの時に不死鳥のように蘇る」「足元を凍らせて敵を滑らせる」など自由な文章を入力して「付与」を押すと、AI が最適な効果（トリガー・アクション・威力など）を自動判定して付与します。
 4. 一度 AI が解釈した文章は `config/effectmod_gemini_cache.txt` に自動保存されるため、2回目以降は通信なし・待ち時間0で即座に適用されます。
 

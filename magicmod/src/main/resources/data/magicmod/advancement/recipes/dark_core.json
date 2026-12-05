@@ -4,7 +4,7 @@
     "has_the_recipe": {
       "trigger": "minecraft:recipe_unlocked",
       "conditions": {
-        "recipe": "magicmod:dark_core"
+        "recipes": "magicmod:dark_core"
       }
     },
     "has_item": {

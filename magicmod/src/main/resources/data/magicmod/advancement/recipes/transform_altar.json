@@ -4,7 +4,7 @@
     "has_the_recipe": {
       "trigger": "minecraft:recipe_unlocked",
       "conditions": {
-        "recipe": "magicmod:transform_altar"
+        "recipes": "magicmod:transform_altar"
       }
     },
     "has_item": {

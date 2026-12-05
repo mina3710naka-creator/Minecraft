@@ -4,7 +4,7 @@
     "has_the_recipe": {
       "trigger": "minecraft:recipe_unlocked",
       "conditions": {
-        "recipe": "magicmod:water_ingot"
+        "recipes": "magicmod:water_ingot"
       }
     },
     "has_item": {

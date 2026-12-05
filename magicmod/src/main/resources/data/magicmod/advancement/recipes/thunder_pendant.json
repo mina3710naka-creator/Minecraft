@@ -4,7 +4,7 @@
     "has_the_recipe": {
       "trigger": "minecraft:recipe_unlocked",
       "conditions": {
-        "recipe": "magicmod:thunder_pendant"
+        "recipes": "magicmod:thunder_pendant"
       }
     },
     "has_item": {

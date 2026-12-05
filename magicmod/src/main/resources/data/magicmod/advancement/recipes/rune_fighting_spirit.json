@@ -4,7 +4,7 @@
     "has_the_recipe": {
       "trigger": "minecraft:recipe_unlocked",
       "conditions": {
-        "recipe": "magicmod:rune_fighting_spirit"
+        "recipes": "magicmod:rune_fighting_spirit"
       }
     },
     "has_item": {

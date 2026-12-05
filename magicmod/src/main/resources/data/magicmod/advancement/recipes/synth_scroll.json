@@ -4,7 +4,7 @@
     "has_the_recipe": {
       "trigger": "minecraft:recipe_unlocked",
       "conditions": {
-        "recipe": "magicmod:synth_scroll"
+        "recipes": "magicmod:synth_scroll"
       }
     },
     "has_item": {

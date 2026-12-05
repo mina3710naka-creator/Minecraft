@@ -4,7 +4,7 @@
     "has_the_recipe": {
       "trigger": "minecraft:recipe_unlocked",
       "conditions": {
-        "recipe": "magicmod:fire_book"
+        "recipes": "magicmod:fire_book"
       }
     },
     "has_item": {

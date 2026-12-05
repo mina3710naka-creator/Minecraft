@@ -4,7 +4,7 @@
     "has_the_recipe": {
       "trigger": "minecraft:recipe_unlocked",
       "conditions": {
-        "recipe": "magicmod:throwing_knife"
+        "recipes": "magicmod:throwing_knife"
       }
     },
     "has_item": {

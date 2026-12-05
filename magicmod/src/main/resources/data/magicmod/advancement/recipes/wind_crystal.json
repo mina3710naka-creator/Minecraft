@@ -4,7 +4,7 @@
     "has_the_recipe": {
       "trigger": "minecraft:recipe_unlocked",
       "conditions": {
-        "recipe": "magicmod:wind_crystal"
+        "recipes": "magicmod:wind_crystal"
       }
     },
     "has_item": {

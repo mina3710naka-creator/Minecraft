@@ -4,7 +4,7 @@
     "has_the_recipe": {
       "trigger": "minecraft:recipe_unlocked",
       "conditions": {
-        "recipe": "magicmod:light_crystal"
+        "recipes": "magicmod:light_crystal"
       }
     },
     "has_item": {

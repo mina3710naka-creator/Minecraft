@@ -599,20 +599,22 @@ def gen_data(items, blocks):
         if bid.endswith("crystal_ore"):
             drop = {"type": "minecraft:alternatives", "children": [
                 {"type": "minecraft:item", "condition": "minecraft:tool/can_silk_touch", "name": I(bid)},
-                {"type": "minecraft:item", "name": I("crystal_shard"), "functions": [
-                    {"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 3}},
-                    {"function": "minecraft:apply_bonus", "enchantment": "minecraft:fortune", "formula": "minecraft:ore_drops"},
-                    {"function": "minecraft:explosion_decay"}]}]}
+                {"type": "minecraft:item", "name": I("crystal_shard"), "modifier": [
+                    {"type": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 3}},
+                    {"type": "minecraft:apply_bonus", "enchantment": "minecraft:fortune", "formula": "minecraft:ore_drops"},
+                    {"type": "minecraft:explosion_decay"}]}]}
         elif bid.endswith("silver_ore"):
             drop = {"type": "minecraft:alternatives", "children": [
                 {"type": "minecraft:item", "condition": "minecraft:tool/can_silk_touch", "name": I(bid)},
-                {"type": "minecraft:item", "name": I("raw_silver"), "functions": [
-                    {"function": "minecraft:apply_bonus", "enchantment": "minecraft:fortune", "formula": "minecraft:ore_drops"},
-                    {"function": "minecraft:explosion_decay"}]}]}
+                {"type": "minecraft:item", "name": I("raw_silver"), "modifier": [
+                    {"type": "minecraft:apply_bonus", "enchantment": "minecraft:fortune", "formula": "minecraft:ore_drops"},
+                    {"type": "minecraft:explosion_decay"}]}]}
         else:
             drop = {"type": "minecraft:item", "name": I(bid)}
-        write_json(os.path.join(DATA, "loot_table", "blocks", bid + ".json"), {"type": "minecraft:block", "pools": [
-            {"rolls": 1, "entries": [drop], "conditions": [{"condition": "minecraft:survives_explosion"}] if not bid.endswith("ore") else []}],
+        pool = {"rolls": 1, "entries": [drop]}
+        if not bid.endswith("ore"):
+            pool["condition"] = {"type": "minecraft:survives_explosion"}
+        write_json(os.path.join(DATA, "loot_table", "blocks", bid + ".json"), {"type": "minecraft:block", "pools": [pool],
             "random_sequence": "%s:blocks/%s" % (NS, bid)})
     write_json(os.path.join(RES, "data", "minecraft", "tags", "block", "mineable", "pickaxe.json"),
                {"replace": False, "values": [I(b[0]) for b in blocks]})
@@ -637,15 +639,15 @@ def gen_data(items, blocks):
             {"type": "minecraft:rarity_filter", "chance": 30}, {"type": "minecraft:in_square"},
             {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"}, {"type": "minecraft:biome"}]})
         def entry(item, lo, hi, w=1):
-            return {"type": "minecraft:item", "name": I(item), "weight": w, "functions": [
-                {"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": lo, "max": hi}}]}
+            return {"type": "minecraft:item", "name": I(item), "weight": w, "modifier": {
+                "type": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": lo, "max": hi}}}
         write_json(os.path.join(DATA, "loot_table", "chests", "ruin_" + el + ".json"), {"type": "minecraft:chest", "pools": [
             {"rolls": {"type": "minecraft:uniform", "min": 3, "max": 5}, "entries": [
                 entry(el + "_crystal", 2, 5, 6), entry("crystal_shard", 2, 6, 4), entry("rune_stone", 1, 3, 3), entry("minecraft:lapis_lazuli", 3, 8, 4),
                 entry("silver_ingot", 1, 3, 2), entry(minion[el], 1, 3, 3), entry(el + "_essence", 1, 1, 1)]},
-            {"rolls": 1, "conditions": [{"condition": "minecraft:random_chance", "chance": 0.4}], "entries": [entry(mid[el], 1, 1, 3), entry("synth_catalyst", 1, 2, 2),
+            {"rolls": 1, "condition": {"type": "minecraft:random_chance", "chance": 0.4}, "entries": [entry(mid[el], 1, 1, 3), entry("synth_catalyst", 1, 2, 2),
                 entry("purifying_water", 1, 1, 2)]},
-            {"rolls": 1, "conditions": [{"condition": "minecraft:random_chance", "chance": 0.06}], "entries": [entry(el + "_ingot", 1, 1, 1), entry("rebirth_orb", 1, 1, 1)]}]})
+            {"rolls": 1, "condition": {"type": "minecraft:random_chance", "chance": 0.06}, "entries": [entry(el + "_ingot", 1, 1, 1), entry("rebirth_orb", 1, 1, 1)]}]})
     # ワールド生成(鉱石)
     def ore_feature(name, stone, deep, size):
         write_json(os.path.join(DATA, "worldgen", "feature", name + ".json"), {"type": "minecraft:ore", "discard_chance_on_air_exposure": 0.0,
@@ -817,7 +819,7 @@ def gen_data(items, blocks):
             "criteria": {
                 "has_the_recipe": {
                     "trigger": "minecraft:recipe_unlocked",
-                    "conditions": {"recipe": r}
+                    "conditions": {"recipes": r}
                 },
                 "has_item": {
                     "trigger": "minecraft:inventory_changed"

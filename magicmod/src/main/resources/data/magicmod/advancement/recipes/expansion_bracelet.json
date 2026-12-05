@@ -4,7 +4,7 @@
     "has_the_recipe": {
       "trigger": "minecraft:recipe_unlocked",
       "conditions": {
-        "recipe": "magicmod:expansion_bracelet"
+        "recipes": "magicmod:expansion_bracelet"
       }
     },
     "has_item": {

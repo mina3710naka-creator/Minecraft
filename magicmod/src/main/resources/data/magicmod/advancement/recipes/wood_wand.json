@@ -4,7 +4,7 @@
     "has_the_recipe": {
       "trigger": "minecraft:recipe_unlocked",
       "conditions": {
-        "recipe": "magicmod:wood_wand"
+        "recipes": "magicmod:wood_wand"
       }
     },
     "has_item": {

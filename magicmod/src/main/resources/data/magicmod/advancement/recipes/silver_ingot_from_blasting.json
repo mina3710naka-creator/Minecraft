@@ -4,7 +4,7 @@
     "has_the_recipe": {
       "trigger": "minecraft:recipe_unlocked",
       "conditions": {
-        "recipe": "magicmod:silver_ingot_from_blasting"
+        "recipes": "magicmod:silver_ingot_from_blasting"
       }
     },
     "has_item": {

@@ -9,11 +9,9 @@
           "name": "magicmod:end_altar"
         }
       ],
-      "conditions": [
-        {
-          "condition": "minecraft:survives_explosion"
-        }
-      ]
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      }
     }
   ],
   "random_sequence": "magicmod:blocks/end_altar"

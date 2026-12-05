@@ -4,7 +4,7 @@
     "has_the_recipe": {
       "trigger": "minecraft:recipe_unlocked",
       "conditions": {
-        "recipe": "magicmod:stardust_wand"
+        "recipes": "magicmod:stardust_wand"
       }
     },
     "has_item": {

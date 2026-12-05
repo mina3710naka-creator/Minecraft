@@ -4,7 +4,7 @@
     "has_the_recipe": {
       "trigger": "minecraft:recipe_unlocked",
       "conditions": {
-        "recipe": "magicmod:purifying_water"
+        "recipes": "magicmod:purifying_water"
       }
     },
     "has_item": {

@@ -9,11 +9,9 @@
           "name": "magicmod:guild_board"
         }
       ],
-      "conditions": [
-        {
-          "condition": "minecraft:survives_explosion"
-        }
-      ]
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      }
     }
   ],
   "random_sequence": "magicmod:blocks/guild_board"
