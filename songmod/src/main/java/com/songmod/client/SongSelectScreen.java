@@ -124,7 +124,14 @@ public class SongSelectScreen extends Screen {
 			onClose();
 		}).bounds(cx - w / 2, y, w / 3 - 2, 20).build());
 		addRenderableWidget(Button.builder(Component.literal("📂 フォルダ"), b -> {
-			net.minecraft.Util.getPlatform().openUri(net.fabricmc.loader.api.FabricLoader.getInstance().getGameDir().resolve("songs").toUri());
+			try {
+				java.nio.file.Path p = net.fabricmc.loader.api.FabricLoader.getInstance().getGameDir().resolve("songs");
+				java.nio.file.Files.createDirectories(p);
+				if (java.awt.Desktop.isDesktopSupported()) {
+					java.awt.Desktop.getDesktop().open(p.toFile());
+				}
+			} catch (Throwable ignored) {
+			}
 		}).bounds(cx - w / 6 + 1, y, w / 3 - 2, 20).build());
 		addRenderableWidget(Button.builder(Component.literal("閉じる"), b -> onClose()).bounds(cx + w / 6 + 4, y, w / 3 - 2, 20).build());
 	}

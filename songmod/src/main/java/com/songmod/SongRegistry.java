@@ -628,7 +628,9 @@ public final class SongRegistry {
 		if (inst.isTunable()) {
 			if (origMidi > 0) {
 				// baseMidi が音符値 0 (F#) に対応。音符値 12 (pitch=1.0) を基準とした半音差
-				double semitones = origMidi - inst.baseMidi - 12;
+				Inst myInst = Inst.byName(inst.name());
+				int baseMidi = myInst != null ? myInst.baseMidi : 54;
+				double semitones = origMidi - baseMidi - 12;
 				pitch = (float) Math.pow(2.0, Math.max(-24.0, Math.min(24.0, semitones)) / 12.0);
 			} else {
 				pitch = (float) Math.pow(2.0, (state.getValue(NoteBlock.NOTE) - 12) / 12.0);
