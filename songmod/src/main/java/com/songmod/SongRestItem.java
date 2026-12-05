@@ -8,7 +8,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 
-/** 右クリックで休符。いま鳴っている場所の前後のリピーターを壊し、1 秒後に戻して続きを流す。 */
+/** 右クリックで休符。いま鳴っている場所の前後のリピーターを壊して曲を止め、一番最初の場所へテレポートする。 */
 public class SongRestItem extends Item {
 
 	public SongRestItem(Properties properties) {

@@ -2,13 +2,16 @@ package com.songmod;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ButtonBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
@@ -75,7 +78,68 @@ public final class SongRest {
 		if (!breakAround(level, e, playing.index(), -1)) {
 			return "前後にリピーターがありません";
 		}
-		return "休符: 前後のリピーターを壊して、曲を止めました(" + REST_TICKS / 20.0 + " 秒後に元へ戻ります)";
+		teleportToStart(p, level, e);
+		return "休符: 前後のリピーターを壊して曲を止め、最初の場所へ戻りました(" + REST_TICKS / 20.0 + " 秒後に回路が元へ戻ります)";
+	}
+
+	/** プレイヤーを回路の一番最初の場所(始点ボタンの手前)へテレポートする */
+	private static void teleportToStart(ServerPlayer p, ServerLevel level, SongRegistry.Entry e) {
+		BlockPos anchor = e.start != null ? e.start : (e.repeaters.isEmpty() ? null : e.repeaters.get(0));
+		if (anchor == null) {
+			return;
+		}
+		Direction facing = Direction.NORTH;
+		if (e.start != null && level.hasChunkAt(e.start)) {
+			BlockState st = level.getBlockState(e.start);
+			if (st.getBlock() instanceof ButtonBlock && st.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) {
+				facing = st.getValue(BlockStateProperties.HORIZONTAL_FACING).getOpposite();
+			} else if (!e.repeaters.isEmpty()) {
+				facing = directionBetween(e.start, e.repeaters.get(0));
+			}
+		} else if (e.start != null && !e.repeaters.isEmpty()) {
+			facing = directionBetween(e.start, e.repeaters.get(0));
+		}
+
+		BlockPos stand;
+		if (e.start != null) {
+			BlockPos front = e.start.relative(facing.getOpposite());
+			if (hasFootAndSpace(level, front)) {
+				stand = front;
+			} else {
+				// 空中に回路を建てている場合などは、始点の石ブロック(u=2)の上を安全地帯にする
+				BlockPos onSolid = e.start.relative(facing).above();
+				stand = hasSpace(level, onSolid) ? onSolid : e.start.above();
+			}
+		} else {
+			stand = anchor.above();
+		}
+
+		SongFollow.stopRun(p);
+		p.teleportTo(level, stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5, Set.of(), facing.toYRot(), 0.0F, false);
+	}
+
+	private static Direction directionBetween(BlockPos from, BlockPos to) {
+		int dx = to.getX() - from.getX();
+		int dz = to.getZ() - from.getZ();
+		if (Math.abs(dx) >= Math.abs(dz)) {
+			return dx >= 0 ? Direction.EAST : Direction.WEST;
+		}
+		return dz >= 0 ? Direction.SOUTH : Direction.NORTH;
+	}
+
+	private static boolean hasFootAndSpace(ServerLevel level, BlockPos pos) {
+		if (!level.hasChunkAt(pos)) {
+			return false;
+		}
+		return !level.getBlockState(pos.below()).getCollisionShape(level, pos.below()).isEmpty() && hasSpace(level, pos);
+	}
+
+	private static boolean hasSpace(ServerLevel level, BlockPos pos) {
+		if (!level.hasChunkAt(pos)) {
+			return true;
+		}
+		return level.getBlockState(pos).getCollisionShape(level, pos).isEmpty()
+				&& level.getBlockState(pos.above()).getCollisionShape(level, pos.above()).isEmpty();
 	}
 
 	/**

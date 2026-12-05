@@ -71,6 +71,14 @@ public final class SongFollow {
 		}
 	}
 
+	/** 休符などで強制停止したとき、追従の実行状態と速度・無重力をすぐ解除する(ON 状態は保つ) */
+	static void stopRun(ServerPlayer p) {
+		release(p);
+		p.setDeltaMovement(Vec3.ZERO);
+		p.fallDistance = 0;
+		p.connection.send(new ClientboundSetEntityMotionPacket(p));
+	}
+
 	public static void tick(MinecraftServer server) {
 		if (ON.isEmpty()) {
 			return;
@@ -88,6 +96,9 @@ public final class SongFollow {
 
 			// 信号の先頭が見つかったら、その時刻で曲の時計を合わせ直す(リピーター 1 目盛り = 2 tick)
 			SongRegistry.Playing playing = SongRegistry.playing(level, p.position());
+			if (playing != null && SongRest.resting(playing.entry())) {
+				playing = null; // 休符で止めた直後は残りのリピーターが消える前でも追従しない
+			}
 			Run run = RUNS.get(id);
 			if (playing != null) {
 				if (run == null || run.entry != playing.entry() || playing.index() < run.last) {
@@ -104,7 +115,7 @@ public final class SongFollow {
 				release(p);
 				continue;
 			}
-			if (playing == null && SongRest.resting(run.entry)) {
+			if (SongRest.resting(run.entry)) {
 				release(p); // 休符で曲が止まったので、追従もやめる
 				continue;
 			}
