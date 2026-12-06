@@ -54,13 +54,52 @@ public final class ExtraSkillMotions {
 		model.leftArm.zRot = -0.85F * t;
 	};
 
-	/** ヒノカミ神楽・円舞: 体を回転させながら剣を振り抜く */
+	/** ヒノカミ神楽・円舞: 振りかぶりから斜め一閃に円を描くように斬り抜く全身モーション */
 	public static final SkillMotion HINOKAMI_ENBU = (model, state, elapsed, total) -> {
-		float t = Mth.clamp(elapsed / total, 0.0F, 1.0F);
-		model.body.yRot = t * (float) (Math.PI * 2.0);
-		model.rightArm.xRot = -1.2F;
-		model.rightArm.zRot = 0.8F;
-		model.leftArm.xRot = -0.6F;
+		if (elapsed < 5.0F) {
+			// 振りかぶり
+			float t = Mth.clamp(elapsed / 5.0F, 0.0F, 1.0F);
+			model.body.xRot = -0.15F * t;
+			model.body.yRot = -0.6F * t;
+			model.head.yRot = -0.3F * t;
+
+			model.rightArm.xRot = -2.6F * t;
+			model.rightArm.yRot = -0.5F * t;
+			model.rightArm.zRot = 0.6F * t;
+
+			model.leftArm.xRot = -0.9F * t;
+			model.leftArm.yRot = 0.5F * t;
+
+			model.rightLeg.xRot = -0.35F * t;
+			model.leftLeg.xRot = 0.35F * t;
+		} else if (elapsed < 15.0F) {
+			// 円を描くように斜め下へ力強く振り抜く
+			float t = Mth.clamp((elapsed - 5.0F) / 10.0F, 0.0F, 1.0F);
+			float swing = (float) Math.sin(t * Math.PI * 0.5);
+
+			model.body.xRot = -0.15F + 0.55F * swing;
+			model.body.yRot = -0.6F + 1.5F * swing;
+			model.head.yRot = -0.3F + 0.8F * swing;
+
+			model.rightArm.xRot = -2.6F + 3.2F * swing;
+			model.rightArm.yRot = -0.5F + 1.6F * swing;
+			model.rightArm.zRot = 0.6F - 1.2F * swing;
+
+			model.leftArm.xRot = -0.9F + 1.4F * swing;
+			model.leftArm.zRot = -0.4F * swing;
+
+			model.rightLeg.xRot = 0.45F * swing;
+			model.leftLeg.xRot = -0.45F * swing;
+		} else {
+			// 残心・戻り
+			float remain = 1.0F - Mth.clamp((elapsed - 15.0F) / 5.0F, 0.0F, 1.0F);
+			model.body.xRot = 0.4F * remain;
+			model.body.yRot = 0.9F * remain;
+			model.rightArm.xRot = 0.6F * remain;
+			model.rightArm.yRot = 1.1F * remain;
+			model.rightArm.zRot = -0.6F * remain;
+			model.leftArm.xRot = 0.5F * remain;
+		}
 	};
 
 	/** 水の呼吸・生生流転: 連続斬りの前進モーション */

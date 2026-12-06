@@ -86,24 +86,49 @@ public final class DemonSlayerSkills {
 
 	private static void executeHinokamiEnbu(ServerPlayer player) {
 		ServerLevel lvl = player.level();
-		player.sendSystemMessage(Component.literal("§6「ヒノカミ神楽…円舞！！」"));
+		player.sendSystemMessage(Component.literal("§6§l「ヒノカミ神楽…円舞！！」"));
 		lvl.playSound(null, player.getX(), player.getY(), player.getZ(),
-				SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 1.2F, 0.9F);
+				SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 1.3F, 0.85F);
 
-		for (int i = 0; i < 24; i++) {
-			double angle = i * (Math.PI * 2.0 / 24.0);
-			double x = player.getX() + Math.cos(angle) * 3.5;
-			double z = player.getZ() + Math.sin(angle) * 3.5;
-			lvl.sendParticles(ParticleTypes.FLAME, x, player.getY() + 1.0, z, 3, 0.2, 0.2, 0.2, 0.02);
-		}
-
-		AABB box = player.getBoundingBox().inflate(4.5, 2.0, 4.5);
-		for (Entity e : lvl.getEntities(player, box, ent -> ent instanceof LivingEntity && ent.isAlive() && !ent.isSpectator())) {
-			if (e instanceof LivingEntity living) {
-				living.hurtServer(lvl, player.damageSources().playerAttack(player), 14.0F);
-				living.igniteForSeconds(4);
+		final int[] tick = { 0 };
+		SkillTickScheduler.schedule(4, () -> {
+			if (!player.isAlive() || player.isRemoved() || tick[0] >= 12) {
+				return false;
 			}
-		}
+			ServerLevel l = player.level();
+			double baseAngle = tick[0] * (Math.PI * 2.0 / 12.0);
+			// 円を描くように時間差で炎の斬撃と火の粉を発生させる
+			for (int k = 0; k < 3; k++) {
+				double a = baseAngle + k * 0.25;
+				double r = 2.8 + k * 0.6;
+				double x = player.getX() + Math.cos(a) * r;
+				double z = player.getZ() + Math.sin(a) * r;
+				double y = player.getY() + 0.9 + Math.sin(a * 2.0) * 0.5;
+				l.sendParticles(ParticleTypes.FLAME, x, y, z, 6, 0.25, 0.25, 0.25, 0.04);
+				l.sendParticles(ParticleTypes.LAVA, x, y, z, 1, 0.1, 0.1, 0.1, 0.0);
+				if (k == 1) {
+					l.sendParticles(ParticleTypes.SWEEP_ATTACK, x, y, z, 1, 0.1, 0.1, 0.1, 0.0);
+				}
+			}
+
+			if (tick[0] == 2) {
+				l.playSound(null, player.getX(), player.getY(), player.getZ(),
+						SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 1.3F, 0.75F);
+				AABB box = player.getBoundingBox().inflate(4.8, 2.2, 4.8);
+				for (Entity e : l.getEntities(player, box, ent -> ent instanceof LivingEntity && ent.isAlive() && !ent.isSpectator())) {
+					if (e instanceof LivingEntity living) {
+						living.hurtServer(l, player.damageSources().playerAttack(player), 14.0F);
+						living.igniteForSeconds(5);
+						l.sendParticles(ParticleTypes.FLAME,
+								living.getX(), living.getY() + 1.0, living.getZ(),
+								15, 0.4, 0.5, 0.4, 0.08);
+					}
+				}
+			}
+
+			tick[0]++;
+			return tick[0] < 12;
+		});
 	}
 
 	private static void executeSeiseiRuten(ServerPlayer player) {
