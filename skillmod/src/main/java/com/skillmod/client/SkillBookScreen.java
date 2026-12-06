@@ -22,6 +22,8 @@ import net.minecraft.world.item.ItemStack;
 public class SkillBookScreen extends Screen {
 
 	private String selectedCharId = SkillCharacter.LUFFY.id();
+	private int skillPage = 0;
+	private static final int SKILLS_PER_PAGE = 2;
 
 	public SkillBookScreen() {
 		super(Component.literal("技の書"));
@@ -38,27 +40,34 @@ public class SkillBookScreen extends Screen {
 	}
 
 	private void rebuildWidgetsList() {
-		int panelW = 360;
-		int panelH = 210;
+		int panelW = 380;
+		int panelH = 230;
 		int left = (this.width - panelW) / 2;
 		int top = (this.height - panelH) / 2;
 
-		int charY = top + 34;
+		int charY = top + 30;
 		for (SkillCharacter ch : SkillRegistry.getCharacters()) {
 			boolean active = ch.id().equals(selectedCharId);
 			String label = (active ? "▶ " : "") + ch.displayName();
 			this.addRenderableWidget(Button.builder(Component.literal(label), btn -> {
 				selectedCharId = ch.id();
+				skillPage = 0;
 				refresh();
-			}).bounds(left + 10, charY, 105, 22).build());
-			charY += 26;
+			}).bounds(left + 10, charY, 110, 20).build());
+			charY += 23;
 		}
 
 		List<SkillDefinition> skills = SkillRegistry.getSkillsForCharacter(selectedCharId);
-		int skillY = top + 34;
+		int maxPage = Math.max(0, (skills.size() - 1) / SKILLS_PER_PAGE);
+		if (skillPage > maxPage) skillPage = maxPage;
+
+		int startIdx = skillPage * SKILLS_PER_PAGE;
+		int endIdx = Math.min(skills.size(), startIdx + SKILLS_PER_PAGE);
+		int skillY = top + 30;
 		boolean isCreative = Minecraft.getInstance().player != null && Minecraft.getInstance().player.isCreative();
 
-		for (SkillDefinition skill : skills) {
+		for (int i = startIdx; i < endIdx; i++) {
+			SkillDefinition skill = skills.get(i);
 			boolean unlocked = ClientSkillState.isUnlocked(skill.id());
 			boolean selected = ClientSkillState.isSelected(skill.id());
 
@@ -80,28 +89,44 @@ public class SkillBookScreen extends Screen {
 			skillY += 90;
 		}
 
+		if (skillPage > 0) {
+			this.addRenderableWidget(Button.builder(Component.literal("< 前へ"), btn -> {
+				skillPage--;
+				refresh();
+			}).bounds(left + 130, top + panelH - 28, 55, 20).build());
+		}
+		if (skillPage < maxPage) {
+			this.addRenderableWidget(Button.builder(Component.literal("次へ >"), btn -> {
+				skillPage++;
+				refresh();
+			}).bounds(left + 190, top + panelH - 28, 55, 20).build());
+		}
+
 		this.addRenderableWidget(Button.builder(Component.literal("閉じる"), btn -> this.onClose())
 				.bounds(left + panelW - 70, top + panelH - 28, 60, 20).build());
 	}
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
-		int panelW = 360;
-		int panelH = 210;
+		int panelW = 380;
+		int panelH = 230;
 		int left = (this.width - panelW) / 2;
 		int top = (this.height - panelH) / 2;
 
 		g.fill(left - 2, top - 2, left + panelW + 2, top + panelH + 2, 0xFF3E2723);
 		g.fill(left, top, left + panelW, top + panelH, 0xFFEFEBE9);
-		g.fill(left + 120, top + 28, left + 121, top + panelH - 10, 0xFFBDBDBD);
+		g.fill(left + 124, top + 28, left + 125, top + panelH - 10, 0xFFBDBDBD);
 
 		g.text(this.font, "§l技の書 - キャラクタースキル", left + 12, top + 10, 0xFF3E2723, false);
 
 		List<SkillDefinition> skills = SkillRegistry.getSkillsForCharacter(selectedCharId);
-		int skillY = top + 34;
+		int startIdx = skillPage * SKILLS_PER_PAGE;
+		int endIdx = Math.min(skills.size(), startIdx + SKILLS_PER_PAGE);
+		int skillY = top + 30;
 		boolean isCreative = Minecraft.getInstance().player != null && Minecraft.getInstance().player.isCreative();
 
-		for (SkillDefinition skill : skills) {
+		for (int i = startIdx; i < endIdx; i++) {
+			SkillDefinition skill = skills.get(i);
 			g.fill(left + 126, skillY - 2, left + panelW - 10, skillY + 82, 0xFFD7CCC8);
 			g.text(this.font, "§l" + skill.displayName(), left + 132, skillY + 4, 0xFF1A1A1A, false);
 			g.textWithWordWrap(this.font, Component.literal(skill.description()), left + 132, skillY + 16, panelW - 148, 0xFF424242);

@@ -5,6 +5,9 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.UUID;
 
+import com.skillmod.DemonSlayerSkills;
+import com.skillmod.GokuSkills;
+import com.skillmod.JujutsuSkills;
 import com.skillmod.LuffySkills;
 
 /**
@@ -27,6 +30,23 @@ public final class SkillMotionManager {
 
 	static {
 		MOTIONS.put(LuffySkills.GOMU_PISTOL_ID, new GomuPistolMotion());
+		MOTIONS.put(LuffySkills.GOMU_BAZOOKA_ID, ExtraSkillMotions.BAZOOKA);
+		MOTIONS.put(LuffySkills.GOMU_ROCKET_ID, ExtraSkillMotions.ROCKET);
+		MOTIONS.put(LuffySkills.GOMU_BALLOON_ID, ExtraSkillMotions.BALLOON);
+		MOTIONS.put(LuffySkills.GEAR_SECOND_ID, new GearSecondMotion());
+		MOTIONS.put(LuffySkills.JET_PISTOL_MOTION_ID, new JetPistolMotion());
+
+		MOTIONS.put(GokuSkills.KAMEHAMEHA_ID, new KamehamehaMotion());
+
+		MOTIONS.put(DemonSlayerSkills.HINOKAMI_ENBU_ID, ExtraSkillMotions.HINOKAMI_ENBU);
+		MOTIONS.put(DemonSlayerSkills.MIZU_SEISEI_RUTEN_ID, ExtraSkillMotions.SEISEI_RUTEN);
+		MOTIONS.put(DemonSlayerSkills.MIZU_TAKITSUBO_ID, ExtraSkillMotions.TAKITSUBO);
+		MOTIONS.put(DemonSlayerSkills.HEKIREKI_ISSEN_ID, ExtraSkillMotions.HEKIREKI_ISSEN);
+
+		MOTIONS.put(JujutsuSkills.MURYOKUSHO_ID, ExtraSkillMotions.MURYOKUSHO);
+		MOTIONS.put(JujutsuSkills.MURASAKI_ID, ExtraSkillMotions.MURASAKI);
+		MOTIONS.put(JujutsuSkills.KOKUSEN_ID, ExtraSkillMotions.KOKUSEN);
+		MOTIONS.put(JujutsuSkills.HACHI_FUGA_ID, ExtraSkillMotions.HACHI_FUGA);
 	}
 
 	public static void startMotion(UUID playerUuid, String skillId, int durationTicks) {

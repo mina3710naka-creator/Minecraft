@@ -1,0 +1,150 @@
+package com.skillmod.client;
+
+import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
+import net.minecraft.util.Mth;
+
+/**
+ * ルフィ追加技・鬼滅の刃・呪術廻戦の専用モーション集。
+ */
+public final class ExtraSkillMotions {
+
+	/** ゴムゴムのバズーカ: 両腕を後ろに引いてから同時に前方へ伸ばす */
+	public static final SkillMotion BAZOOKA = (model, state, elapsed, total) -> {
+		if (elapsed < 8.0F) {
+			float t = Mth.clamp(elapsed / 8.0F, 0.0F, 1.0F);
+			model.body.xRot = -0.15F * t;
+			model.rightArm.xRot = 1.4F * t;
+			model.leftArm.xRot = 1.4F * t;
+			model.rightArm.zRot = 0.25F * t;
+			model.leftArm.zRot = -0.25F * t;
+		} else if (elapsed < 18.0F) {
+			float t = Mth.clamp((elapsed - 8.0F) / 3.0F, 0.0F, 1.0F);
+			float stretch = 1.0F + 4.5F * t;
+			model.body.xRot = 0.35F;
+			model.rightArm.xRot = -1.57F;
+			model.leftArm.xRot = -1.57F;
+			model.rightArm.yScale = stretch;
+			model.leftArm.yScale = stretch;
+		} else {
+			float remain = 1.0F - Mth.clamp((elapsed - 18.0F) / 8.0F, 0.0F, 1.0F);
+			model.rightArm.xRot = -1.57F * remain;
+			model.leftArm.xRot = -1.57F * remain;
+			model.rightArm.yScale = 1.0F + 4.5F * remain;
+			model.leftArm.yScale = 1.0F + 4.5F * remain;
+		}
+	};
+
+	/** ゴムゴムのロケット: 両腕を前方に伸ばして飛び出す */
+	public static final SkillMotion ROCKET = (model, state, elapsed, total) -> {
+		float t = elapsed < 9.0F ? Mth.clamp(elapsed / 4.0F, 0.0F, 1.0F) : 1.0F - Mth.clamp((elapsed - 9.0F) / 9.0F, 0.0F, 1.0F);
+		model.body.xRot = 0.5F * t;
+		model.rightArm.xRot = -1.57F * t;
+		model.leftArm.xRot = -1.57F * t;
+		model.rightArm.yScale = 1.0F + 4.0F * t;
+		model.leftArm.yScale = 1.0F + 4.0F * t;
+	};
+
+	/** ゴムゴムの風船: 胴体が大きく膨らむ */
+	public static final SkillMotion BALLOON = (model, state, elapsed, total) -> {
+		float t = elapsed < 12.0F ? Mth.clamp(elapsed / 5.0F, 0.0F, 1.0F) : 1.0F - Mth.clamp((elapsed - 12.0F) / 12.0F, 0.0F, 1.0F);
+		model.body.xScale = 1.0F + 1.6F * t;
+		model.body.zScale = 1.0F + 1.8F * t;
+		model.rightArm.zRot = 0.85F * t;
+		model.leftArm.zRot = -0.85F * t;
+	};
+
+	/** ヒノカミ神楽・円舞: 体を回転させながら剣を振り抜く */
+	public static final SkillMotion HINOKAMI_ENBU = (model, state, elapsed, total) -> {
+		float t = Mth.clamp(elapsed / total, 0.0F, 1.0F);
+		model.body.yRot = t * (float) (Math.PI * 2.0);
+		model.rightArm.xRot = -1.2F;
+		model.rightArm.zRot = 0.8F;
+		model.leftArm.xRot = -0.6F;
+	};
+
+	/** 水の呼吸・生生流転: 連続斬りの前進モーション */
+	public static final SkillMotion SEISEI_RUTEN = (model, state, elapsed, total) -> {
+		float swing = (float) Math.sin(elapsed * 0.9F);
+		model.body.xRot = 0.25F;
+		model.body.yRot = swing * 0.6F;
+		model.rightArm.xRot = -1.3F + swing * 0.8F;
+		model.rightArm.yRot = swing * 0.5F;
+		model.leftArm.xRot = -0.7F;
+	};
+
+	/** 水の呼吸・滝壺: 振り上げて叩きつける */
+	public static final SkillMotion TAKITSUBO = (model, state, elapsed, total) -> {
+		if (elapsed < 6.0F) {
+			float t = elapsed / 6.0F;
+			model.rightArm.xRot = -2.8F * t;
+			model.leftArm.xRot = -2.8F * t;
+		} else {
+			float t = Mth.clamp((elapsed - 6.0F) / 4.0F, 0.0F, 1.0F);
+			model.body.xRot = 0.45F * t;
+			model.rightArm.xRot = -2.8F + 3.2F * t;
+			model.leftArm.xRot = -2.8F + 3.2F * t;
+		}
+	};
+
+	/** 雷の呼吸・霹靂一閃: 深い抜刀の構えから高速突進 */
+	public static final SkillMotion HEKIREKI_ISSEN = (model, state, elapsed, total) -> {
+		if (elapsed < 5.0F) {
+			model.body.xRot = 0.55F;
+			model.rightArm.xRot = 0.6F;
+			model.leftArm.xRot = 0.4F;
+			model.rightLeg.xRot = -0.6F;
+			model.leftLeg.xRot = 0.6F;
+		} else {
+			float remain = 1.0F - Mth.clamp((elapsed - 5.0F) / 11.0F, 0.0F, 1.0F);
+			model.body.xRot = 0.6F * remain;
+			model.rightArm.xRot = -1.5F * remain;
+		}
+	};
+
+	/** 領域展開・無量空処: 右手を上げて印を結ぶ */
+	public static final SkillMotion MURYOKUSHO = (model, state, elapsed, total) -> {
+		float t = elapsed < 12.0F ? Mth.clamp(elapsed / 5.0F, 0.0F, 1.0F) : 1.0F - Mth.clamp((elapsed - 12.0F) / 12.0F, 0.0F, 1.0F);
+		model.rightArm.xRot = -1.4F * t;
+		model.rightArm.yRot = -0.4F * t;
+		model.leftArm.xRot = 0.2F * t;
+	};
+
+	/** 虚式「茈」: 右腕を前に突き出し指を弾く */
+	public static final SkillMotion MURASAKI = (model, state, elapsed, total) -> {
+		float t = elapsed < 10.0F ? Mth.clamp(elapsed / 5.0F, 0.0F, 1.0F) : 1.0F - Mth.clamp((elapsed - 10.0F) / 18.0F, 0.0F, 1.0F);
+		model.body.yRot = 0.25F * t;
+		model.rightArm.xRot = -1.57F * t;
+		model.leftArm.xRot = 0.3F * t;
+	};
+
+	/** 黒閃: 踏み込み強パンチ */
+	public static final SkillMotion KOKUSEN = (model, state, elapsed, total) -> {
+		if (elapsed < 4.0F) {
+			float t = elapsed / 4.0F;
+			model.body.yRot = -0.5F * t;
+			model.rightArm.xRot = 1.1F * t;
+		} else {
+			float remain = 1.0F - Mth.clamp((elapsed - 4.0F) / 14.0F, 0.0F, 1.0F);
+			model.body.yRot = 0.4F * remain;
+			model.body.xRot = 0.3F * remain;
+			model.rightArm.xRot = -1.57F * remain;
+		}
+	};
+
+	/** 捌 / 開（フーガ）: 斬撃の構え → 弓を引くような炎の構え */
+	public static final SkillMotion HACHI_FUGA = (model, state, elapsed, total) -> {
+		if (elapsed < 12.0F) {
+			model.rightArm.xRot = -1.2F;
+			model.rightArm.zRot = 0.6F;
+			model.leftArm.xRot = -1.2F;
+			model.leftArm.zRot = -0.6F;
+		} else {
+			float t = Mth.clamp((elapsed - 12.0F) / 6.0F, 0.0F, 1.0F);
+			model.body.yRot = -0.5F * t;
+			model.leftArm.xRot = -1.57F * t;
+			model.rightArm.xRot = -1.4F * t;
+			model.rightArm.yRot = -0.6F * t;
+		}
+	};
+}

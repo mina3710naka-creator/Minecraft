@@ -22,12 +22,21 @@ public final class SkillDataManager {
 		public final Set<String> unlockedSkills = new HashSet<>();
 		public String selectedSkill = "";
 		public long cooldownEndTick = 0;
+		public long gearSecondEndTick = 0;
 	}
 
 	private static final Map<UUID, PlayerState> STATES = new HashMap<>();
 
 	public static PlayerState get(UUID uuid) {
 		return STATES.computeIfAbsent(uuid, k -> new PlayerState());
+	}
+
+	public static boolean isGearSecond(ServerPlayer player) {
+		return player.level().getGameTime() < get(player.getUUID()).gearSecondEndTick;
+	}
+
+	public static void activateGearSecond(ServerPlayer player, int durationTicks) {
+		get(player.getUUID()).gearSecondEndTick = player.level().getGameTime() + durationTicks;
 	}
 
 	public static boolean isUnlocked(ServerPlayer player, String skillId) {
@@ -100,8 +109,13 @@ public final class SkillDataManager {
 			return false;
 		}
 
-		state.cooldownEndTick = gameTime + skill.cooldownTicks();
-		SkillNet.broadcastMotion(player, skill.id(), skill.motionDurationTicks());
+		boolean isJetPistol = skill.id().equals(LuffySkills.GOMU_PISTOL_ID) && isGearSecond(player);
+		int cd = isJetPistol ? skill.cooldownTicks() / 2 : skill.cooldownTicks();
+		String motionId = isJetPistol ? LuffySkills.JET_PISTOL_MOTION_ID : skill.id();
+		int motionDuration = isJetPistol ? 12 : skill.motionDurationTicks();
+
+		state.cooldownEndTick = gameTime + cd;
+		SkillNet.broadcastMotion(player, motionId, motionDuration);
 		skill.executor().execute(player);
 		return true;
 	}

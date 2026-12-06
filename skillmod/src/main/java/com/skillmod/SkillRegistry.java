@@ -17,7 +17,30 @@ public final class SkillRegistry {
 
 	public static void init() {
 		registerCharacter(SkillCharacter.LUFFY);
+		registerCharacter(SkillCharacter.GOKU);
+		registerCharacter(SkillCharacter.TANJIRO);
+		registerCharacter(SkillCharacter.ZENITSU);
+		registerCharacter(SkillCharacter.GOJO);
+		registerCharacter(SkillCharacter.ITADORI);
+		registerCharacter(SkillCharacter.SUKUNA);
+
 		registerSkill(LuffySkills.GOMU_GOMU_NO_PISTOL);
+		registerSkill(LuffySkills.GOMU_GOMU_NO_BAZOOKA);
+		registerSkill(LuffySkills.GOMU_GOMU_NO_ROCKET);
+		registerSkill(LuffySkills.GOMU_GOMU_NO_BALLOON);
+		registerSkill(LuffySkills.GEAR_SECOND);
+
+		registerSkill(GokuSkills.KAMEHAMEHA);
+
+		registerSkill(DemonSlayerSkills.HINOKAMI_ENBU);
+		registerSkill(DemonSlayerSkills.MIZU_SEISEI_RUTEN);
+		registerSkill(DemonSlayerSkills.MIZU_TAKITSUBO);
+		registerSkill(DemonSlayerSkills.HEKIREKI_ISSEN);
+
+		registerSkill(JujutsuSkills.MURYOKUSHO);
+		registerSkill(JujutsuSkills.MURASAKI);
+		registerSkill(JujutsuSkills.KOKUSEN);
+		registerSkill(JujutsuSkills.HACHI_FUGA);
 	}
 
 	public static void registerCharacter(SkillCharacter character) {

@@ -1,0 +1,185 @@
+package com.skillmod;
+
+import java.util.List;
+
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * 鬼滅の刃キャラクター（炭治郎・善逸）の技定義。
+ */
+public final class DemonSlayerSkills {
+
+	public static final String HINOKAMI_ENBU_ID = "hinokami_enbu";
+	public static final String MIZU_SEISEI_RUTEN_ID = "mizu_seisei_ruten";
+	public static final String MIZU_TAKITSUBO_ID = "mizu_takitsubo";
+	public static final String HEKIREKI_ISSEN_ID = "hekireki_issen";
+
+	public static final SkillDefinition HINOKAMI_ENBU = new SkillDefinition(
+			HINOKAMI_ENBU_ID,
+			"ヒノカミ神楽・円舞",
+			"炎を纏って体を大きく回転させ、周囲の敵を焼き払う高威力の一閃。",
+			SkillCharacter.TANJIRO,
+			List.of(
+					new SkillCost(Items.BLAZE_POWDER, 8),
+					new SkillCost(Items.IRON_SWORD, 1),
+					new SkillCost(Items.COAL, 8)
+			),
+			60,
+			20,
+			DemonSlayerSkills::executeHinokamiEnbu
+	);
+
+	public static final SkillDefinition MIZU_SEISEI_RUTEN = new SkillDefinition(
+			MIZU_SEISEI_RUTEN_ID,
+			"水の呼吸・生生流転",
+			"前進しながら水流を纏った連続斬りを繰り出し、3回連続でダメージを与える。",
+			SkillCharacter.TANJIRO,
+			List.of(
+					new SkillCost(Items.WATER_BUCKET, 1),
+					new SkillCost(Items.LAPIS_LAZULI, 6),
+					new SkillCost(Items.IRON_INGOT, 4)
+			),
+			65,
+			24,
+			DemonSlayerSkills::executeSeiseiRuten
+	);
+
+	public static final SkillDefinition MIZU_TAKITSUBO = new SkillDefinition(
+			MIZU_TAKITSUBO_ID,
+			"水の呼吸・滝壺",
+			"高く振り上げた刃を地面に叩きつけ、巨大な水柱で周囲の敵を打ち上げる。",
+			SkillCharacter.TANJIRO,
+			List.of(
+					new SkillCost(Items.WATER_BUCKET, 1),
+					new SkillCost(Items.PRISMARINE_CRYSTALS, 4),
+					new SkillCost(Items.LAPIS_LAZULI, 4)
+			),
+			60,
+			20,
+			DemonSlayerSkills::executeTakitsubo
+	);
+
+	public static final SkillDefinition HEKIREKI_ISSEN = new SkillDefinition(
+			HEKIREKI_ISSEN_ID,
+			"雷の呼吸・霹靂一閃",
+			"深い抜刀の構えから雷の如き速度で前方へ突進し、軌道上の敵を一閃する。",
+			SkillCharacter.ZENITSU,
+			List.of(
+					new SkillCost(Items.GOLD_INGOT, 8),
+					new SkillCost(Items.REDSTONE, 12),
+					new SkillCost(Items.GUNPOWDER, 4)
+			),
+			70,
+			16,
+			DemonSlayerSkills::executeHekirekiIssen
+	);
+
+	private static void executeHinokamiEnbu(ServerPlayer player) {
+		ServerLevel lvl = player.level();
+		player.sendSystemMessage(Component.literal("§6「ヒノカミ神楽…円舞！！」"));
+		lvl.playSound(null, player.getX(), player.getY(), player.getZ(),
+				SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 1.2F, 0.9F);
+
+		for (int i = 0; i < 24; i++) {
+			double angle = i * (Math.PI * 2.0 / 24.0);
+			double x = player.getX() + Math.cos(angle) * 3.5;
+			double z = player.getZ() + Math.sin(angle) * 3.5;
+			lvl.sendParticles(ParticleTypes.FLAME, x, player.getY() + 1.0, z, 3, 0.2, 0.2, 0.2, 0.02);
+		}
+
+		AABB box = player.getBoundingBox().inflate(4.5, 2.0, 4.5);
+		for (Entity e : lvl.getEntities(player, box, ent -> ent instanceof LivingEntity && ent.isAlive() && !ent.isSpectator())) {
+			if (e instanceof LivingEntity living) {
+				living.hurtServer(lvl, player.damageSources().playerAttack(player), 14.0F);
+				living.igniteForSeconds(4);
+			}
+		}
+	}
+
+	private static void executeSeiseiRuten(ServerPlayer player) {
+		player.sendSystemMessage(Component.literal("§b「水の呼吸 拾ノ型…生生流転！！」"));
+		final int[] hit = { 0 };
+		SkillTickScheduler.schedule(0, () -> {
+			if (!player.isAlive() || player.isRemoved() || hit[0] >= 3) {
+				return false;
+			}
+			if (hit[0] == 0 || hit[0] == 1 || hit[0] == 2) {
+				ServerLevel lvl = player.level();
+				Vec3 dir = player.getLookAngle().normalize();
+				player.push(dir.x * 0.6, 0.05, dir.z * 0.6);
+				lvl.playSound(null, player.getX(), player.getY(), player.getZ(),
+						SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 1.0F, 1.1F + hit[0] * 0.15F);
+				lvl.sendParticles(ParticleTypes.SPLASH, player.getX(), player.getY() + 1.0, player.getZ(), 15, 1.0, 0.5, 1.0, 0.1);
+
+				AABB box = player.getBoundingBox().inflate(3.5, 1.5, 3.5).move(dir.scale(1.5));
+				for (Entity e : lvl.getEntities(player, box, ent -> ent instanceof LivingEntity && ent.isAlive() && !ent.isSpectator())) {
+					if (e instanceof LivingEntity living) {
+						living.hurtServer(lvl, player.damageSources().playerAttack(player), 6.0F);
+					}
+				}
+			}
+			hit[0]++;
+			return hit[0] < 3;
+		});
+	}
+
+	private static void executeTakitsubo(ServerPlayer player) {
+		player.sendSystemMessage(Component.literal("§b「水の呼吸 捌ノ型…滝壺！！」"));
+		SkillTickScheduler.schedule(6, () -> {
+			if (!player.isAlive() || player.isRemoved()) return false;
+			ServerLevel lvl = player.level();
+			Vec3 center = player.position().add(player.getLookAngle().normalize().scale(2.5));
+			lvl.playSound(null, center.x, center.y, center.z,
+					SoundEvents.GENERIC_SPLASH, SoundSource.PLAYERS, 1.2F, 0.8F);
+			lvl.sendParticles(ParticleTypes.SPLASH, center.x, center.y + 1.5, center.z, 40, 1.2, 2.0, 1.2, 0.2);
+
+			AABB box = new AABB(center.x - 3.5, center.y - 1.0, center.z - 3.5,
+					center.x + 3.5, center.y + 3.5, center.z + 3.5);
+			for (Entity e : lvl.getEntities(player, box, ent -> ent instanceof LivingEntity && ent.isAlive() && !ent.isSpectator())) {
+				if (e instanceof LivingEntity living) {
+					living.hurtServer(lvl, player.damageSources().playerAttack(player), 12.0F);
+					living.push(0, 0.85, 0);
+				}
+			}
+			return false;
+		});
+	}
+
+	private static void executeHekirekiIssen(ServerPlayer player) {
+		ServerLevel lvl = player.level();
+		player.sendSystemMessage(Component.literal("§e「雷の呼吸 壱ノ型…霹靂一閃！！」"));
+		lvl.playSound(null, player.getX(), player.getY(), player.getZ(),
+				SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.PLAYERS, 0.8F, 1.6F);
+
+		SkillTickScheduler.schedule(5, () -> {
+			if (!player.isAlive() || player.isRemoved()) return false;
+			ServerLevel l = player.level();
+			Vec3 dir = player.getLookAngle().normalize();
+			Vec3 start = player.position().add(0, 1.0, 0);
+			Vec3 dash = new Vec3(dir.x, 0.08, dir.z).normalize().scale(2.6);
+			player.push(dash.x, dash.y, dash.z);
+
+			for (double d = 0; d <= 14.0; d += 1.0) {
+				Vec3 p = start.add(dir.scale(d));
+				l.sendParticles(ParticleTypes.ELECTRIC_SPARK, p.x, p.y, p.z, 5, 0.2, 0.2, 0.2, 0.05);
+			}
+			AABB box = new AABB(start, start.add(dir.scale(14.0))).inflate(1.5);
+			for (Entity e : l.getEntities(player, box, ent -> ent instanceof LivingEntity && ent.isAlive() && !ent.isSpectator())) {
+				if (e instanceof LivingEntity living) {
+					living.hurtServer(l, player.damageSources().playerAttack(player), 15.0F);
+				}
+			}
+			return false;
+		});
+	}
+}
