@@ -5,7 +5,8 @@
 	"mixins": [],
 	"client": [
 		"SkillHumanoidModelMixin",
-		"SkillFirstPersonMixin"
+		"SkillFirstPersonMixin",
+		"SkillScrollMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

@@ -118,6 +118,7 @@ public class SkillBookScreen extends Screen {
 		g.fill(left + 124, top + 28, left + 125, top + panelH - 10, 0xFFBDBDBD);
 
 		g.text(this.font, "§l技の書 - キャラクタースキル", left + 12, top + 10, 0xFF3E2723, false);
+		g.text(this.font, "§8登録数: " + ClientSkillState.UNLOCKED_SKILLS.size() + " / 6", left + panelW - 95, top + 10, 0xFF5D4037, false);
 
 		List<SkillDefinition> skills = SkillRegistry.getSkillsForCharacter(selectedCharId);
 		int startIdx = skillPage * SKILLS_PER_PAGE;

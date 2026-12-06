@@ -1,9 +1,8 @@
 package com.skillmod;
 
 import java.util.HashMap;
-import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 
 import net.minecraft.network.chat.Component;
@@ -14,13 +13,11 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * プレイヤーごとの技の解放・選択・発動を管理するクラス。
+ * 本ごとの技の登録・選択・ホイール切り替え・発動を管理するクラス。
  */
 public final class SkillDataManager {
 
 	public static final class PlayerState {
-		public final Set<String> unlockedSkills = new HashSet<>();
-		public String selectedSkill = "";
 		public long cooldownEndTick = 0;
 		public long gearSecondEndTick = 0;
 	}
@@ -39,24 +36,26 @@ public final class SkillDataManager {
 		get(player.getUUID()).gearSecondEndTick = player.level().getGameTime() + durationTicks;
 	}
 
-	public static boolean isUnlocked(ServerPlayer player, String skillId) {
-		return get(player.getUUID()).unlockedSkills.contains(skillId);
-	}
-
-	public static String getSelectedSkill(ServerPlayer player) {
-		return get(player.getUUID()).selectedSkill;
-	}
-
 	public static boolean tryUnlockSkill(ServerPlayer player, String skillId) {
+		ItemStack book = SkillBookData.findHeldBook(player);
+		if (book.isEmpty()) {
+			return false;
+		}
 		SkillDefinition skill = SkillRegistry.getSkill(skillId);
 		if (skill == null) {
 			return false;
 		}
-		PlayerState state = get(player.getUUID());
-		if (state.unlockedSkills.contains(skillId)) {
-			state.selectedSkill = skillId;
+
+		List<String> unlocked = SkillBookData.getUnlocked(book);
+		if (unlocked.contains(skillId)) {
+			SkillBookData.save(book, unlocked, skillId);
 			SkillNet.syncToPlayer(player);
 			return true;
+		}
+
+		if (unlocked.size() >= SkillBookData.MAX_SKILLS) {
+			player.sendSystemMessage(Component.literal("§cこの本には最大 " + SkillBookData.MAX_SKILLS + " つまでしか登録できません！"));
+			return false;
 		}
 
 		if (!player.isCreative()) {
@@ -67,41 +66,72 @@ public final class SkillDataManager {
 			consumeRequiredItems(player, skill);
 		}
 
-		state.unlockedSkills.add(skillId);
-		state.selectedSkill = skillId;
+		unlocked.add(skillId);
+		SkillBookData.save(book, unlocked, skillId);
 
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
 				SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.8F, 1.2F);
-		player.sendSystemMessage(Component.literal("§a技「" + skill.displayName() + "」を本に登録しました！"));
+		player.sendSystemMessage(Component.literal("§a技「" + skill.displayName() + "」を本に登録しました！（" + unlocked.size() + "/" + SkillBookData.MAX_SKILLS + "）"));
 		SkillNet.syncToPlayer(player);
 		return true;
 	}
 
 	public static boolean selectSkill(ServerPlayer player, String skillId) {
-		PlayerState state = get(player.getUUID());
-		if (!state.unlockedSkills.contains(skillId)) {
+		ItemStack book = SkillBookData.findHeldBook(player);
+		if (book.isEmpty()) {
+			return false;
+		}
+		List<String> unlocked = SkillBookData.getUnlocked(book);
+		if (!unlocked.contains(skillId)) {
 			return false;
 		}
 		SkillDefinition skill = SkillRegistry.getSkill(skillId);
 		if (skill == null) {
 			return false;
 		}
-		state.selectedSkill = skillId;
+		SkillBookData.save(book, unlocked, skillId);
 		player.sendSystemMessage(Component.literal("§b技「" + skill.displayName() + "」を選択しました"));
 		SkillNet.syncToPlayer(player);
 		return true;
 	}
 
-	public static boolean executeSelectedSkill(ServerPlayer player) {
-		PlayerState state = get(player.getUUID());
-		if (state.selectedSkill == null || state.selectedSkill.isEmpty()) {
+	public static void cycleSkill(ServerPlayer player, int direction) {
+		ItemStack book = SkillBookData.findHeldBook(player);
+		if (book.isEmpty()) {
+			return;
+		}
+		List<String> unlocked = SkillBookData.getUnlocked(book);
+		if (unlocked.isEmpty()) {
+			return;
+		}
+		String current = SkillBookData.getSelected(book);
+		int idx = unlocked.indexOf(current);
+		if (idx < 0) {
+			idx = 0;
+		} else {
+			int step = direction > 0 ? -1 : 1;
+			idx = (idx + step + unlocked.size()) % unlocked.size();
+		}
+		String nextId = unlocked.get(idx);
+		SkillBookData.save(book, unlocked, nextId);
+		SkillDefinition skill = SkillRegistry.getSkill(nextId);
+		if (skill != null) {
+			player.sendSystemMessage(Component.literal("§b選択中の技: §l" + skill.displayName() + " §7(" + (idx + 1) + "/" + unlocked.size() + ")"));
+		}
+		SkillNet.syncToPlayer(player);
+	}
+
+	public static boolean executeSelectedSkill(ServerPlayer player, ItemStack book) {
+		String selected = SkillBookData.getSelected(book);
+		if (selected == null || selected.isEmpty()) {
 			player.sendSystemMessage(Component.literal("§e技が選択されていません。Shift+右クリックで本を開いてください。"));
 			return false;
 		}
-		SkillDefinition skill = SkillRegistry.getSkill(state.selectedSkill);
+		SkillDefinition skill = SkillRegistry.getSkill(selected);
 		if (skill == null) {
 			return false;
 		}
+		PlayerState state = get(player.getUUID());
 		long gameTime = player.level().getGameTime();
 		if (!player.isCreative() && gameTime < state.cooldownEndTick) {
 			long remainSec = (state.cooldownEndTick - gameTime + 19) / 20;

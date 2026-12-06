@@ -88,6 +88,18 @@ public final class SkillNet {
 		}
 	}
 
+	/** C2S: Ctrl+ホイールで技を切り替え */
+	public record CycleSkillPayload(int direction) implements CustomPacketPayload {
+		public static final Type<CycleSkillPayload> TYPE = new Type<>(id("cycle_skill"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, CycleSkillPayload> CODEC = StreamCodec.composite(
+				ByteBufCodecs.VAR_INT, CycleSkillPayload::direction, CycleSkillPayload::new);
+
+		@Override
+		public Type<? extends CustomPacketPayload> type() {
+			return TYPE;
+		}
+	}
+
 	public static void registerServer() {
 		PayloadTypeRegistry.clientboundPlay().register(SyncPayload.TYPE, SyncPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(OpenBookPayload.TYPE, OpenBookPayload.CODEC);
@@ -95,6 +107,7 @@ public final class SkillNet {
 
 		PayloadTypeRegistry.serverboundPlay().register(UnlockSkillPayload.TYPE, UnlockSkillPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(SelectSkillPayload.TYPE, SelectSkillPayload.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(CycleSkillPayload.TYPE, CycleSkillPayload.CODEC);
 
 		ServerPlayNetworking.registerGlobalReceiver(UnlockSkillPayload.TYPE, (payload, ctx) -> {
 			ServerPlayer player = ctx.player();
@@ -105,18 +118,15 @@ public final class SkillNet {
 			ServerPlayer player = ctx.player();
 			ctx.server().execute(() -> SkillDataManager.selectSkill(player, payload.skillId()));
 		});
+
+		ServerPlayNetworking.registerGlobalReceiver(CycleSkillPayload.TYPE, (payload, ctx) -> {
+			ServerPlayer player = ctx.player();
+			ctx.server().execute(() -> SkillDataManager.cycleSkill(player, payload.direction()));
+		});
 	}
 
 	public static void syncToPlayer(ServerPlayer player) {
-		PlayerState state = SkillDataManager.get(player.getUUID());
-		CompoundTag tag = new CompoundTag();
-		ListTag list = new ListTag();
-		for (String id : state.unlockedSkills) {
-			list.add(StringTag.valueOf(id));
-		}
-		tag.put("unlocked", list);
-		tag.putString("selected", state.selectedSkill == null ? "" : state.selectedSkill);
-		ServerPlayNetworking.send(player, new SyncPayload(tag));
+		ServerPlayNetworking.send(player, new SyncPayload(SkillBookData.toSyncTag(player)));
 	}
 
 	public static void sendOpenBook(ServerPlayer player) {
