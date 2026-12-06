@@ -21,13 +21,7 @@ public class SkillBookItem extends Item {
 	@Override
 	public InteractionResult use(Level level, Player player, InteractionHand hand) {
 		if (!level.isClientSide() && player instanceof ServerPlayer serverPlayer) {
-			var stack = player.getItemInHand(hand);
-			String selected = SkillBookData.getSelected(stack);
-			if (player.isShiftKeyDown() || selected == null || selected.isEmpty()) {
-				SkillNet.sendOpenBook(serverPlayer);
-			} else {
-				SkillDataManager.executeSelectedSkill(serverPlayer, stack);
-			}
+			SkillNet.sendOpenBook(serverPlayer);
 		}
 		return InteractionResult.SUCCESS;
 	}

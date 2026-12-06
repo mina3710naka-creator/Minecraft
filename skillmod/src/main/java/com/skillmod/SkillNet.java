@@ -100,6 +100,18 @@ public final class SkillNet {
 		}
 	}
 
+	/** C2S: 左クリックで選択中の技を発動 */
+	public record ExecuteSkillPayload(int dummy) implements CustomPacketPayload {
+		public static final Type<ExecuteSkillPayload> TYPE = new Type<>(id("execute_skill"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, ExecuteSkillPayload> CODEC = StreamCodec.composite(
+				ByteBufCodecs.VAR_INT, ExecuteSkillPayload::dummy, ExecuteSkillPayload::new);
+
+		@Override
+		public Type<? extends CustomPacketPayload> type() {
+			return TYPE;
+		}
+	}
+
 	public static void registerServer() {
 		PayloadTypeRegistry.clientboundPlay().register(SyncPayload.TYPE, SyncPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(OpenBookPayload.TYPE, OpenBookPayload.CODEC);
@@ -108,6 +120,7 @@ public final class SkillNet {
 		PayloadTypeRegistry.serverboundPlay().register(UnlockSkillPayload.TYPE, UnlockSkillPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(SelectSkillPayload.TYPE, SelectSkillPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(CycleSkillPayload.TYPE, CycleSkillPayload.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(ExecuteSkillPayload.TYPE, ExecuteSkillPayload.CODEC);
 
 		ServerPlayNetworking.registerGlobalReceiver(UnlockSkillPayload.TYPE, (payload, ctx) -> {
 			ServerPlayer player = ctx.player();
@@ -122,6 +135,16 @@ public final class SkillNet {
 		ServerPlayNetworking.registerGlobalReceiver(CycleSkillPayload.TYPE, (payload, ctx) -> {
 			ServerPlayer player = ctx.player();
 			ctx.server().execute(() -> SkillDataManager.cycleSkill(player, payload.direction()));
+		});
+
+		ServerPlayNetworking.registerGlobalReceiver(ExecuteSkillPayload.TYPE, (payload, ctx) -> {
+			ServerPlayer player = ctx.player();
+			ctx.server().execute(() -> {
+				var book = SkillBookData.findHeldBook(player);
+				if (!book.isEmpty()) {
+					SkillDataManager.executeSelectedSkill(player, book);
+				}
+			});
 		});
 	}
 
