@@ -101,7 +101,11 @@ public final class Runner {
 		if (e.cd() > 0) {
 			return e.cd();
 		}
-		return switch (Parser.Action.valueOf(e.action())) {
+		Parser.Action a = Parser.findAction(e.action());
+		if (a == null) {
+			return 20;
+		}
+		return switch (a) {
 			case SLASH -> 10;
 			case SHOCKWAVE -> 20;
 			case EXPLODE -> 30;
@@ -180,9 +184,13 @@ public final class Runner {
 	// ---------------------------------------------------------------- 各効果
 
 	private static void run(ServerPlayer p, ServerLevel lv, Entry e, LivingEntity target, ItemStack stack) {
+		Parser.Action act = Parser.findAction(e.action());
+		if (act == null) {
+			return;
+		}
 		int pw = e.power();
 		Vec3 look = p.getLookAngle();
-		switch (Parser.Action.valueOf(e.action())) {
+		switch (act) {
 			case SLASH -> slash(p, lv, pw, look);
 			case SHOCKWAVE -> {
 				double r = Math.min(9, 3 + pw * 0.7);
@@ -286,7 +294,7 @@ public final class Runner {
 			case POTION -> potion(p, lv, e, target);
 			case PLACE -> place(p, lv, e, target);
 			case COMMAND -> CommandSkill.run(p, lv, e, target);
-			default -> Skills.run(p, lv, e, target, stack, Parser.Action.valueOf(e.action()));
+			default -> Skills.run(p, lv, e, target, stack, act);
 		}
 	}
 

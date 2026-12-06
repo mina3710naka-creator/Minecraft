@@ -486,17 +486,46 @@ public final class Parser {
 		return HARMFUL.contains(effectPath);
 	}
 
+	public static Action findAction(String name) {
+		if (name == null) {
+			return null;
+		}
+		try {
+			return Action.valueOf(name);
+		} catch (IllegalArgumentException e) {
+			return null;
+		}
+	}
+
+	public static Trigger findTrigger(String name) {
+		if (name == null) {
+			return null;
+		}
+		try {
+			return Trigger.valueOf(name);
+		} catch (IllegalArgumentException e) {
+			return null;
+		}
+	}
+
 	/** 付与にかかる経験値レベル。 */
 	public static int cost(Entry e) {
-		return Action.valueOf(e.action()).cost + e.power() / 2;
+		Action a = findAction(e.action());
+		return (a != null ? a.cost : 4) + e.power() / 2;
 	}
 
 	/** 表示用の説明。例: 「攻撃したとき → 斬撃 Lv3」 */
 	public static String label(Entry e) {
-		Trigger t = Trigger.valueOf(e.trigger());
-		Action a = Action.valueOf(e.action());
-		StringBuilder sb = new StringBuilder(t.label).append(" → ");
-		if (a == Action.COMMAND) {
+		Trigger t = findTrigger(e.trigger());
+		Action a = findAction(e.action());
+		StringBuilder sb = new StringBuilder(t != null ? t.label : e.trigger()).append(" → ");
+		if (a == null) {
+			if ("CUSTOM".equals(e.action())) {
+				sb.append("★").append(CommandSkill.nameOf(e.arg())).append(" (旧形式)");
+			} else {
+				sb.append(e.action());
+			}
+		} else if (a == Action.COMMAND) {
 			sb.append("⚡").append(CommandSkill.nameOf(e.arg()));
 		} else {
 			sb.append(a.label);
