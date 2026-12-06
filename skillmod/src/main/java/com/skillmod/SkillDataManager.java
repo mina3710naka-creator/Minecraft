@@ -1,4 +1,4 @@
-package com.skillmod.skill;
+﻿package com.skillmod;
 
 import java.util.HashMap;
 import java.util.HashSet;
@@ -6,7 +6,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
-import com.skillmod.network.SkillNet;
+import com.skillmod.SkillNet;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -16,8 +16,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * プレイヤーごとの技の解放・選択・発動を管理するクラス。
- */
+ * 繝励Ξ繧､繝､繝ｼ縺斐→縺ｮ謚縺ｮ隗｣謾ｾ繝ｻ驕ｸ謚槭・逋ｺ蜍輔ｒ邂｡逅・☆繧九け繝ｩ繧ｹ縲・ */
 public final class SkillDataManager {
 
 	public static final class PlayerState {
@@ -41,8 +40,7 @@ public final class SkillDataManager {
 	}
 
 	/**
-	 * 材料を払って（クリエイティブは無料）技を登録し、自動で選択する。
-	 */
+	 * 譚先侭繧呈鴛縺｣縺ｦ・医け繝ｪ繧ｨ繧､繝・ぅ繝悶・辟｡譁呻ｼ画橿繧堤匳骭ｲ縺励∬・蜍輔〒驕ｸ謚槭☆繧九・	 */
 	public static boolean tryUnlockSkill(ServerPlayer player, String skillId) {
 		SkillDefinition skill = SkillRegistry.getSkill(skillId);
 		if (skill == null) {
@@ -57,7 +55,7 @@ public final class SkillDataManager {
 
 		if (!player.isCreative()) {
 			if (!hasRequiredItems(player, skill)) {
-				player.sendSystemMessage(Component.literal("§c材料が足りません！"));
+				player.sendSystemMessage(Component.literal("ﾂｧc譚先侭縺瑚ｶｳ繧翫∪縺帙ｓ・・));
 				return false;
 			}
 			consumeRequiredItems(player, skill);
@@ -68,14 +66,13 @@ public final class SkillDataManager {
 
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
 				SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.8F, 1.2F);
-		player.sendSystemMessage(Component.literal("§a技「" + skill.displayName() + "」を本に登録しました！"));
+		player.sendSystemMessage(Component.literal("ﾂｧa謚縲・ + skill.displayName() + "縲阪ｒ譛ｬ縺ｫ逋ｻ骭ｲ縺励∪縺励◆・・));
 		SkillNet.syncToPlayer(player);
 		return true;
 	}
 
 	/**
-	 * 解放済みの技を選択する。
-	 */
+	 * 隗｣謾ｾ貂医∩縺ｮ謚繧帝∈謚槭☆繧九・	 */
 	public static boolean selectSkill(ServerPlayer player, String skillId) {
 		PlayerState state = get(player.getUUID());
 		if (!state.unlockedSkills.contains(skillId)) {
@@ -86,18 +83,17 @@ public final class SkillDataManager {
 			return false;
 		}
 		state.selectedSkill = skillId;
-		player.sendSystemMessage(Component.literal("§b技「" + skill.displayName() + "」を選択しました"));
+		player.sendSystemMessage(Component.literal("ﾂｧb謚縲・ + skill.displayName() + "縲阪ｒ驕ｸ謚槭＠縺ｾ縺励◆"));
 		SkillNet.syncToPlayer(player);
 		return true;
 	}
 
 	/**
-	 * 選択中の技を発動する。
-	 */
+	 * 驕ｸ謚樔ｸｭ縺ｮ謚繧堤匱蜍輔☆繧九・	 */
 	public static boolean executeSelectedSkill(ServerPlayer player) {
 		PlayerState state = get(player.getUUID());
 		if (state.selectedSkill == null || state.selectedSkill.isEmpty()) {
-			player.sendSystemMessage(Component.literal("§e技が選択されていません。Shift+右クリックで本を開いてください。"));
+			player.sendSystemMessage(Component.literal("ﾂｧe謚縺碁∈謚槭＆繧後※縺・∪縺帙ｓ縲４hift+蜿ｳ繧ｯ繝ｪ繝・け縺ｧ譛ｬ繧帝幕縺・※縺上□縺輔＞縲・));
 			return false;
 		}
 		SkillDefinition skill = SkillRegistry.getSkill(state.selectedSkill);
@@ -107,17 +103,16 @@ public final class SkillDataManager {
 		long gameTime = player.level().getGameTime();
 		if (!player.isCreative() && gameTime < state.cooldownEndTick) {
 			long remainSec = (state.cooldownEndTick - gameTime + 19) / 20;
-			player.sendSystemMessage(Component.literal("§cクールダウン中（あと " + remainSec + " 秒）"));
+			player.sendSystemMessage(Component.literal("ﾂｧc繧ｯ繝ｼ繝ｫ繝繧ｦ繝ｳ荳ｭ・医≠縺ｨ " + remainSec + " 遘抵ｼ・));
 			return false;
 		}
 
 		state.cooldownEndTick = gameTime + skill.cooldownTicks();
 
-		// 周囲のプレイヤー（本人含む）にモーション開始を通知
+		// 蜻ｨ蝗ｲ縺ｮ繝励Ξ繧､繝､繝ｼ・域悽莠ｺ蜷ｫ繧・峨↓繝｢繝ｼ繧ｷ繝ｧ繝ｳ髢句ｧ九ｒ騾夂衍
 		SkillNet.broadcastMotion(player, skill.id(), skill.motionDurationTicks());
 
-		// サーバー側で技の効果を実行
-		skill.executor().execute(player);
+		// 繧ｵ繝ｼ繝舌・蛛ｴ縺ｧ謚縺ｮ蜉ｹ譫懊ｒ螳溯｡・		skill.executor().execute(player);
 		return true;
 	}
 

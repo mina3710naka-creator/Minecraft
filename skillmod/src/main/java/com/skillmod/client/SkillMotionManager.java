@@ -1,15 +1,14 @@
-package com.skillmod.client.motion;
+﻿package com.skillmod.client;
 
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.UUID;
 
-import com.skillmod.skill.impl.LuffySkills;
+import com.skillmod.LuffySkills;
 
 /**
- * クライアント側で各プレイヤーの技モーション再生状態を管理する。
- */
+ * 繧ｯ繝ｩ繧､繧｢繝ｳ繝亥・縺ｧ蜷・・繝ｬ繧､繝､繝ｼ縺ｮ謚繝｢繝ｼ繧ｷ繝ｧ繝ｳ蜀咲函迥ｶ諷九ｒ邂｡逅・☆繧九・ */
 public final class SkillMotionManager {
 
 	private static final Map<String, SkillMotion> MOTIONS = new HashMap<>();

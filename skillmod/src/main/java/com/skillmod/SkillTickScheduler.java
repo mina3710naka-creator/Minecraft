@@ -1,4 +1,4 @@
-package com.skillmod.skill;
+﻿package com.skillmod;
 
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -6,8 +6,7 @@ import java.util.List;
 import java.util.function.BooleanSupplier;
 
 /**
- * サーバーtickで技の継続処理（伸びる拳の当たり判定など）を実行するスケジューラ。
- */
+ * 繧ｵ繝ｼ繝舌・tick縺ｧ謚縺ｮ邯咏ｶ壼・逅・ｼ井ｼｸ縺ｳ繧区教縺ｮ蠖薙◆繧雁愛螳壹↑縺ｩ・峨ｒ螳溯｡後☆繧九せ繧ｱ繧ｸ繝･繝ｼ繝ｩ縲・ */
 public final class SkillTickScheduler {
 
 	private static final List<ScheduledTask> TASKS = new ArrayList<>();
@@ -23,8 +22,7 @@ public final class SkillTickScheduler {
 	}
 
 	/**
-	 * 指定tick後にアクションを実行する。アクションが true を返すと毎tick継続、false で終了。
-	 */
+	 * 謖・ｮ嗾ick蠕後↓繧｢繧ｯ繧ｷ繝ｧ繝ｳ繧貞ｮ溯｡後☆繧九ゅい繧ｯ繧ｷ繝ｧ繝ｳ縺・true 繧定ｿ斐☆縺ｨ豈師ick邯咏ｶ壹’alse 縺ｧ邨ゆｺ・・	 */
 	public static void schedule(int delayTicks, BooleanSupplier action) {
 		TASKS.add(new ScheduledTask(delayTicks, action));
 	}

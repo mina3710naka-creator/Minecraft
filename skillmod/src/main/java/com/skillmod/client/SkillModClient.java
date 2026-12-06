@@ -1,9 +1,9 @@
-package com.skillmod.client;
+﻿package com.skillmod.client;
 
 import java.util.UUID;
 
-import com.skillmod.client.motion.SkillMotionManager;
-import com.skillmod.network.SkillNet;
+import com.skillmod.client.SkillMotionManager;
+import com.skillmod.SkillNet;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -11,8 +11,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 
 /**
- * クライアント側エントリーポイント。
- */
+ * 繧ｯ繝ｩ繧､繧｢繝ｳ繝亥・繧ｨ繝ｳ繝医Μ繝ｼ繝昴う繝ｳ繝医・ */
 public class SkillModClient implements ClientModInitializer {
 
 	@Override

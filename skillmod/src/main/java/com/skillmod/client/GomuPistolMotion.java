@@ -1,4 +1,4 @@
-package com.skillmod.client.motion;
+﻿package com.skillmod.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 
@@ -8,70 +8,59 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 
 /**
- * ルフィ「ゴムゴムのピストル」専用モーション。
- * 1. 構え (0〜5 tick): 体を右にひねり、右腕を大きく後ろへ引く。
- * 2. 発射・伸縮 (5〜14 tick): 体を前に傾け、右腕を前方へ突き出し、yScaleを最大6.5倍まで伸ばす！
- * 3. 戻り (14〜24 tick): 伸びた腕が素早く縮み、元の姿勢に戻る。
- */
+ * 繝ｫ繝輔ぅ縲後ざ繝繧ｴ繝縺ｮ繝斐せ繝医Ν縲榊ｰら畑繝｢繝ｼ繧ｷ繝ｧ繝ｳ縲・ * 1. 讒九∴ (0縲・ tick): 菴薙ｒ蜿ｳ縺ｫ縺ｲ縺ｭ繧翫∝承閻輔ｒ螟ｧ縺阪￥蠕後ｍ縺ｸ蠑輔￥縲・ * 2. 逋ｺ蟆・・莨ｸ邵ｮ (5縲・4 tick): 菴薙ｒ蜑阪↓蛯ｾ縺代∝承閻輔ｒ蜑肴婿縺ｸ遯√″蜃ｺ縺励【Scale繧呈怙螟ｧ6.5蛟阪∪縺ｧ莨ｸ縺ｰ縺呻ｼ・ * 3. 謌ｻ繧・(14縲・4 tick): 莨ｸ縺ｳ縺溯・縺檎ｴ譌ｩ縺冗ｸｮ縺ｿ縲∝・縺ｮ蟋ｿ蜍｢縺ｫ謌ｻ繧九・ */
 public final class GomuPistolMotion implements SkillMotion {
 
 	@Override
 	public void applyThirdPerson(HumanoidModel<?> model, HumanoidRenderState state, float elapsed, int total) {
-		// まず全パーツのスケールをリセット
+		// 縺ｾ縺壼・繝代・繝・・繧ｹ繧ｱ繝ｼ繝ｫ繧偵Μ繧ｻ繝・ヨ
 		resetScales(model);
 
 		if (elapsed < 5.0F) {
-			// フェーズ1: 構え（後ろに引く）
-			float t = Mth.clamp(elapsed / 5.0F, 0.0F, 1.0F);
+			// 繝輔ぉ繝ｼ繧ｺ1: 讒九∴・亥ｾ後ｍ縺ｫ蠑輔￥・・			float t = Mth.clamp(elapsed / 5.0F, 0.0F, 1.0F);
 			float ease = t * t;
 
 			model.body.yRot = -0.55F * ease;
 			model.body.xRot = 0.12F * ease;
 
-			// 右腕を後ろに大きく引く
+			// 蜿ｳ閻輔ｒ蠕後ｍ縺ｫ螟ｧ縺阪￥蠑輔￥
 			model.rightArm.xRot = 1.2F * ease;
 			model.rightArm.yRot = -0.35F * ease;
 			model.rightArm.zRot = 0.25F * ease;
 
-			// 左腕は前に構える
-			model.leftArm.xRot = -0.85F * ease;
+			// 蟾ｦ閻輔・蜑阪↓讒九∴繧・			model.leftArm.xRot = -0.85F * ease;
 			model.leftArm.yRot = 0.3F * ease;
 
-			// 脚を前後に開く
+			// 閼壹ｒ蜑榊ｾ後↓髢九￥
 			model.leftLeg.xRot = -0.35F * ease;
 			model.rightLeg.xRot = 0.35F * ease;
 
 		} else if (elapsed < 14.0F) {
-			// フェーズ2: 発射・腕が伸びる！
-			float t = Mth.clamp((elapsed - 5.0F) / 9.0F, 0.0F, 1.0F);
-			// 最初の3tickで一気に伸び切る
+			// 繝輔ぉ繝ｼ繧ｺ2: 逋ｺ蟆・・閻輔′莨ｸ縺ｳ繧具ｼ・			float t = Mth.clamp((elapsed - 5.0F) / 9.0F, 0.0F, 1.0F);
+			// 譛蛻昴・3tick縺ｧ荳豌励↓莨ｸ縺ｳ蛻・ｋ
 			float stretchProgress = Mth.clamp(t / 0.45F, 0.0F, 1.0F);
 			float stretch = 1.0F + 5.5F * (float) Math.sin(stretchProgress * Math.PI * 0.5);
 
-			// 体を前に突き出す
-			model.body.yRot = 0.35F;
+			// 菴薙ｒ蜑阪↓遯√″蜃ｺ縺・			model.body.yRot = 0.35F;
 			model.body.xRot = 0.28F;
 			model.head.xRot = -0.15F;
 
-			// 右腕を真前に突き出す（xRot = -90度 = -1.57F）＋ yScaleで前方に伸びる！
-			model.rightArm.xRot = -1.57F + model.body.xRot * 0.3F;
+			// 蜿ｳ閻輔ｒ逵溷燕縺ｫ遯√″蜃ｺ縺呻ｼ・Rot = -90蠎ｦ = -1.57F・会ｼ・yScale縺ｧ蜑肴婿縺ｫ莨ｸ縺ｳ繧具ｼ・			model.rightArm.xRot = -1.57F + model.body.xRot * 0.3F;
 			model.rightArm.yRot = 0.0F;
 			model.rightArm.zRot = 0.0F;
 			model.rightArm.yScale = stretch;
 			model.rightArm.xScale = 0.92F;
 			model.rightArm.zScale = 0.92F;
 
-			// 左腕は後ろに引いてバランスを取る
-			model.leftArm.xRot = 0.75F;
+			// 蟾ｦ閻輔・蠕後ｍ縺ｫ蠑輔＞縺ｦ繝舌Λ繝ｳ繧ｹ繧貞叙繧・			model.leftArm.xRot = 0.75F;
 			model.leftArm.zRot = -0.25F;
 
-			// 踏み込み
+			// 雕上∩霎ｼ縺ｿ
 			model.leftLeg.xRot = -0.45F;
 			model.rightLeg.xRot = 0.45F;
 
 		} else {
-			// フェーズ3: 戻り
-			float t = Mth.clamp((elapsed - 14.0F) / 10.0F, 0.0F, 1.0F);
+			// 繝輔ぉ繝ｼ繧ｺ3: 謌ｻ繧・			float t = Mth.clamp((elapsed - 14.0F) / 10.0F, 0.0F, 1.0F);
 			float remain = 1.0F - t;
 			float stretch = 1.0F + 5.5F * remain * remain;
 
@@ -94,12 +83,11 @@ public final class GomuPistolMotion implements SkillMotion {
 		}
 		if (elapsed < 5.0F) {
 			float t = elapsed / 5.0F;
-			// 腕を手前・下に引く
+			// 閻輔ｒ謇句燕繝ｻ荳九↓蠑輔￥
 			poseStack.translate(0.1F * t, -0.15F * t, 0.35F * t);
 		} else if (elapsed < 14.0F) {
 			float t = Mth.clamp((elapsed - 5.0F) / 4.0F, 0.0F, 1.0F);
-			// 奥へ一気に突き出し、Z方向に伸ばす
-			poseStack.translate(-0.15F * t, 0.05F * t, -1.8F * t);
+			// 螂･縺ｸ荳豌励↓遯√″蜃ｺ縺励〇譁ｹ蜷代↓莨ｸ縺ｰ縺・			poseStack.translate(-0.15F * t, 0.05F * t, -1.8F * t);
 			poseStack.scale(1.0F, 1.0F, 1.0F + 4.0F * t);
 		} else {
 			float remain = 1.0F - Mth.clamp((elapsed - 14.0F) / 10.0F, 0.0F, 1.0F);

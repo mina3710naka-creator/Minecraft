@@ -1,9 +1,9 @@
-package com.skillmod;
+﻿package com.skillmod;
 
-import com.skillmod.item.ModItems;
-import com.skillmod.network.SkillNet;
-import com.skillmod.skill.SkillRegistry;
-import com.skillmod.skill.SkillTickScheduler;
+import com.skillmod.ModItems;
+import com.skillmod.SkillNet;
+import com.skillmod.SkillRegistry;
+import com.skillmod.SkillTickScheduler;
 
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;

@@ -1,7 +1,7 @@
-package com.skillmod.item;
+﻿package com.skillmod;
 
-import com.skillmod.network.SkillNet;
-import com.skillmod.skill.SkillDataManager;
+import com.skillmod.SkillNet;
+import com.skillmod.SkillDataManager;
 
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -11,10 +11,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 
 /**
- * キャラの技を登録・選択・発動できる「技の書」。
- * 通常右クリック：選択中の技を発動（未選択なら本を開く）
- * Shift + 右クリック：本を開く
- */
+ * 繧ｭ繝｣繝ｩ縺ｮ謚繧堤匳骭ｲ繝ｻ驕ｸ謚槭・逋ｺ蜍輔〒縺阪ｋ縲梧橿縺ｮ譖ｸ縲阪・ * 騾壼ｸｸ蜿ｳ繧ｯ繝ｪ繝・け・夐∈謚樔ｸｭ縺ｮ謚繧堤匱蜍包ｼ域悴驕ｸ謚槭↑繧画悽繧帝幕縺擾ｼ・ * Shift + 蜿ｳ繧ｯ繝ｪ繝・け・壽悽繧帝幕縺・ */
 public class SkillBookItem extends Item {
 
 	public SkillBookItem(Properties properties) {

@@ -1,4 +1,4 @@
-package com.skillmod.mixin;
+﻿package com.skillmod.mixin;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -6,16 +6,15 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.skillmod.client.motion.SkillMotionManager;
-import com.skillmod.client.motion.SkillMotionManager.ActiveMotion;
+import com.skillmod.client.SkillMotionManager;
+import com.skillmod.client.SkillMotionManager.ActiveMotion;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer;
 import net.minecraft.world.entity.HumanoidArm;
 
 /**
- * 一人称視点の腕に技専用モーションを適用するMixin。
- */
+ * 荳莠ｺ遘ｰ隕也せ縺ｮ閻輔↓謚蟆ら畑繝｢繝ｼ繧ｷ繝ｧ繝ｳ繧帝←逕ｨ縺吶ｋMixin縲・ */
 @Mixin(FirstPersonHandsAndItemsRenderer.class)
 public abstract class SkillFirstPersonMixin {
 

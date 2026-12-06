@@ -1,4 +1,4 @@
-package com.skillmod.skill;
+﻿package com.skillmod;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -6,11 +6,10 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import com.skillmod.skill.impl.LuffySkills;
+import com.skillmod.LuffySkills;
 
 /**
- * 全キャラクターと技の登録・検索を行うレジストリ。
- */
+ * 蜈ｨ繧ｭ繝｣繝ｩ繧ｯ繧ｿ繝ｼ縺ｨ謚縺ｮ逋ｻ骭ｲ繝ｻ讀懃ｴ｢繧定｡後≧繝ｬ繧ｸ繧ｹ繝医Μ縲・ */
 public final class SkillRegistry {
 
 	private static final Map<String, SkillCharacter> CHARACTERS = new LinkedHashMap<>();

@@ -1,8 +1,8 @@
-package com.skillmod.network;
+﻿package com.skillmod;
 
 import com.skillmod.SkillMod;
-import com.skillmod.skill.SkillDataManager;
-import com.skillmod.skill.SkillDataManager.PlayerState;
+import com.skillmod.SkillDataManager;
+import com.skillmod.SkillDataManager.PlayerState;
 
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
@@ -18,15 +18,14 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
- * サーバー・クライアント間の通信パケット定義と送受信。
- */
+ * 繧ｵ繝ｼ繝舌・繝ｻ繧ｯ繝ｩ繧､繧｢繝ｳ繝磯俣縺ｮ騾壻ｿ｡繝代こ繝・ヨ螳夂ｾｩ縺ｨ騾∝女菫｡縲・ */
 public final class SkillNet {
 
 	private static Identifier id(String path) {
 		return Identifier.fromNamespaceAndPath(SkillMod.MOD_ID, path);
 	}
 
-	/** S2C: 解放済み技・選択中技の同期 */
+	/** S2C: 隗｣謾ｾ貂医∩謚繝ｻ驕ｸ謚樔ｸｭ謚縺ｮ蜷梧悄 */
 	public record SyncPayload(CompoundTag tag) implements CustomPacketPayload {
 		public static final Type<SyncPayload> TYPE = new Type<>(id("sync"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, SyncPayload> CODEC = StreamCodec.composite(
@@ -38,7 +37,7 @@ public final class SkillNet {
 		}
 	}
 
-	/** S2C: 本のGUIを開く */
+	/** S2C: 譛ｬ縺ｮGUI繧帝幕縺・*/
 	public record OpenBookPayload(int dummy) implements CustomPacketPayload {
 		public static final Type<OpenBookPayload> TYPE = new Type<>(id("open_book"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, OpenBookPayload> CODEC = StreamCodec.composite(
@@ -50,7 +49,7 @@ public final class SkillNet {
 		}
 	}
 
-	/** S2C: プレイヤーの技モーション開始通知 */
+	/** S2C: 繝励Ξ繧､繝､繝ｼ縺ｮ謚繝｢繝ｼ繧ｷ繝ｧ繝ｳ髢句ｧ矩夂衍 */
 	public record MotionPayload(String playerUuid, String skillId, int durationTicks) implements CustomPacketPayload {
 		public static final Type<MotionPayload> TYPE = new Type<>(id("motion"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, MotionPayload> CODEC = StreamCodec.composite(
@@ -65,7 +64,7 @@ public final class SkillNet {
 		}
 	}
 
-	/** C2S: 技の登録（解放）リクエスト */
+	/** C2S: 謚縺ｮ逋ｻ骭ｲ・郁ｧ｣謾ｾ・峨Μ繧ｯ繧ｨ繧ｹ繝・*/
 	public record UnlockSkillPayload(String skillId) implements CustomPacketPayload {
 		public static final Type<UnlockSkillPayload> TYPE = new Type<>(id("unlock_skill"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, UnlockSkillPayload> CODEC = StreamCodec.composite(
@@ -77,7 +76,7 @@ public final class SkillNet {
 		}
 	}
 
-	/** C2S: 技の選択リクエスト */
+	/** C2S: 謚縺ｮ驕ｸ謚槭Μ繧ｯ繧ｨ繧ｹ繝・*/
 	public record SelectSkillPayload(String skillId) implements CustomPacketPayload {
 		public static final Type<SelectSkillPayload> TYPE = new Type<>(id("select_skill"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, SelectSkillPayload> CODEC = StreamCodec.composite(
