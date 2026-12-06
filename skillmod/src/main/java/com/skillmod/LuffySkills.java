@@ -116,18 +116,22 @@ public final class LuffySkills {
 		ServerLevel level = player.level();
 		level.playSound(null, player.getX(), player.getY(), player.getZ(),
 				SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 1.0F, 1.2F);
-		level.sendParticles(ParticleTypes.CLOUD, player.getX(), player.getY() + 1.0, player.getZ(), 25, 0.5, 0.6, 0.5, 0.08);
-		player.sendSystemMessage(Component.literal("§c§l「ギア2（セカンド）！！」"));
+		level.sendParticles(ParticleTypes.CLOUD, player.getX(), player.getY() + 1.0, player.getZ(), 40, 0.7, 0.8, 0.7, 0.12);
+		player.sendSystemMessage(Component.literal("§c§l「ギア2（セカンド）！！」 §7(効果時間: 30秒)"));
 
 		// ギア2中は白い蒸気が出続ける
 		SkillTickScheduler.schedule(0, () -> {
-			if (!player.isAlive() || player.isRemoved() || !SkillDataManager.isGearSecond(player)) {
+			if (!player.isAlive() || player.isRemoved()) {
 				return false;
 			}
-			if (player.level().getGameTime() % 4 == 0) {
+			if (!SkillDataManager.isGearSecond(player)) {
+				player.sendSystemMessage(Component.literal("§7ギア2の効果が切れた…"));
+				return false;
+			}
+			if (player.level().getGameTime() % 3 == 0) {
 				player.level().sendParticles(ParticleTypes.CLOUD,
 						player.getX(), player.getY() + 1.0, player.getZ(),
-						2, 0.25, 0.4, 0.25, 0.02);
+						4, 0.3, 0.5, 0.3, 0.03);
 			}
 			return true;
 		});

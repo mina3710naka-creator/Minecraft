@@ -98,14 +98,15 @@ public final class DemonSlayerSkills {
 			ServerLevel l = player.level();
 			double baseAngle = tick[0] * (Math.PI * 2.0 / 12.0);
 			// 円を描くように時間差で炎の斬撃と火の粉を発生させる
-			for (int k = 0; k < 3; k++) {
-				double a = baseAngle + k * 0.25;
-				double r = 2.8 + k * 0.6;
+			for (int k = 0; k < 4; k++) {
+				double a = baseAngle + k * 0.22;
+				double r = 2.4 + k * 0.7;
 				double x = player.getX() + Math.cos(a) * r;
 				double z = player.getZ() + Math.sin(a) * r;
-				double y = player.getY() + 0.9 + Math.sin(a * 2.0) * 0.5;
-				l.sendParticles(ParticleTypes.FLAME, x, y, z, 6, 0.25, 0.25, 0.25, 0.04);
-				l.sendParticles(ParticleTypes.LAVA, x, y, z, 1, 0.1, 0.1, 0.1, 0.0);
+				double y = player.getY() + 1.0 + Math.sin(a * 2.0) * 0.6;
+				l.sendParticles(ParticleTypes.FLAME, x, y, z, 12, 0.3, 0.3, 0.3, 0.05);
+				l.sendParticles(ParticleTypes.LAVA, x, y, z, 2, 0.15, 0.15, 0.15, 0.0);
+				l.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, x, y, z, 1, 0.1, 0.1, 0.1, 0.01);
 				if (k == 1) {
 					l.sendParticles(ParticleTypes.SWEEP_ATTACK, x, y, z, 1, 0.1, 0.1, 0.1, 0.0);
 				}
@@ -144,7 +145,9 @@ public final class DemonSlayerSkills {
 				player.push(dir.x * 0.6, 0.05, dir.z * 0.6);
 				lvl.playSound(null, player.getX(), player.getY(), player.getZ(),
 						SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 1.0F, 1.1F + hit[0] * 0.15F);
-				lvl.sendParticles(ParticleTypes.SPLASH, player.getX(), player.getY() + 1.0, player.getZ(), 15, 1.0, 0.5, 1.0, 0.1);
+				lvl.sendParticles(ParticleTypes.SPLASH, player.getX(), player.getY() + 1.0, player.getZ(), 35, 1.4, 0.7, 1.4, 0.15);
+				lvl.sendParticles(ParticleTypes.BUBBLE_POP, player.getX(), player.getY() + 1.0, player.getZ(), 15, 1.2, 0.6, 1.2, 0.05);
+				lvl.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, player.getX() + dir.x * 1.5, player.getY() + 1.0, player.getZ() + dir.z * 1.5, 8, 0.5, 0.4, 0.5, 0.03);
 
 				AABB box = player.getBoundingBox().inflate(3.5, 1.5, 3.5).move(dir.scale(1.5));
 				for (Entity e : lvl.getEntities(player, box, ent -> ent instanceof LivingEntity && ent.isAlive() && !ent.isSpectator())) {
@@ -166,7 +169,10 @@ public final class DemonSlayerSkills {
 			Vec3 center = player.position().add(player.getLookAngle().normalize().scale(2.5));
 			lvl.playSound(null, center.x, center.y, center.z,
 					SoundEvents.GENERIC_SPLASH, SoundSource.PLAYERS, 1.2F, 0.8F);
-			lvl.sendParticles(ParticleTypes.SPLASH, center.x, center.y + 1.5, center.z, 40, 1.2, 2.0, 1.2, 0.2);
+			for (double y = 0.2; y <= 5.0; y += 0.6) {
+				lvl.sendParticles(ParticleTypes.SPLASH, center.x, center.y + y, center.z, 18, 1.0, 0.3, 1.0, 0.15);
+				lvl.sendParticles(ParticleTypes.CLOUD, center.x, center.y + y, center.z, 4, 0.8, 0.2, 0.8, 0.04);
+			}
 
 			AABB box = new AABB(center.x - 3.5, center.y - 1.0, center.z - 3.5,
 					center.x + 3.5, center.y + 3.5, center.z + 3.5);
@@ -194,9 +200,10 @@ public final class DemonSlayerSkills {
 			Vec3 dash = new Vec3(dir.x, 0.08, dir.z).normalize().scale(2.6);
 			player.push(dash.x, dash.y, dash.z);
 
-			for (double d = 0; d <= 14.0; d += 1.0) {
+			for (double d = 0; d <= 14.0; d += 0.6) {
 				Vec3 p = start.add(dir.scale(d));
-				l.sendParticles(ParticleTypes.ELECTRIC_SPARK, p.x, p.y, p.z, 5, 0.2, 0.2, 0.2, 0.05);
+				l.sendParticles(ParticleTypes.ELECTRIC_SPARK, p.x, p.y, p.z, 10, 0.35, 0.35, 0.35, 0.08);
+				l.sendParticles(ParticleTypes.END_ROD, p.x, p.y, p.z, 2, 0.15, 0.15, 0.15, 0.02);
 			}
 			AABB box = new AABB(start, start.add(dir.scale(14.0))).inflate(1.5);
 			for (Entity e : l.getEntities(player, box, ent -> ent instanceof LivingEntity && ent.isAlive() && !ent.isSpectator())) {

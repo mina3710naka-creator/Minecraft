@@ -31,6 +31,7 @@ import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 
@@ -585,6 +586,7 @@ public final class Combat {
 		if (!pm.guideGiven) {
 			pm.guideGiven = true;
 			Status.give(p, new ItemStack(ModItems.MAGIC_GUIDE));
+			Status.give(p, new ItemStack(Items.BOOK, 3));
 		}
 		if (now % 20 == 0) {
 			flushBookExp(p, pm);

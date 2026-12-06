@@ -92,8 +92,9 @@ public final class JujutsuSkills {
 		lvl.playSound(null, player.getX(), player.getY(), player.getZ(),
 				SoundEvents.END_PORTAL_SPAWN, SoundSource.PLAYERS, 0.9F, 1.3F);
 
-		lvl.sendParticles(ParticleTypes.PORTAL, player.getX(), player.getY() + 1.5, player.getZ(), 80, 5.0, 2.0, 5.0, 0.5);
-		lvl.sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY() + 1.5, player.getZ(), 40, 5.0, 2.0, 5.0, 0.05);
+		lvl.sendParticles(ParticleTypes.PORTAL, player.getX(), player.getY() + 1.5, player.getZ(), 180, 6.0, 3.0, 6.0, 0.8);
+		lvl.sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY() + 2.0, player.getZ(), 80, 6.0, 3.0, 6.0, 0.05);
+		lvl.sendParticles(ParticleTypes.ENCHANT, player.getX(), player.getY() + 1.5, player.getZ(), 100, 6.0, 2.5, 6.0, 0.5);
 
 		AABB box = player.getBoundingBox().inflate(10.0);
 		for (Entity e : lvl.getEntities(player, box, ent -> ent instanceof LivingEntity && ent.isAlive() && !ent.isSpectator())) {
@@ -115,11 +116,13 @@ public final class JujutsuSkills {
 
 			Vec3 dir = player.getLookAngle().normalize();
 			Vec3 origin = player.getEyePosition().add(0, -0.2, 0);
-			for (double d = 1.0; d <= 24.0; d += 1.0) {
+			for (double d = 1.0; d <= 24.0; d += 0.7) {
 				Vec3 p = origin.add(dir.scale(d));
-				lvl.sendParticles(ParticleTypes.PORTAL, p.x, p.y, p.z, 8, 0.6, 0.6, 0.6, 0.05);
-				lvl.sendParticles(ParticleTypes.WITCH, p.x, p.y, p.z, 6, 0.5, 0.5, 0.5, 0.02);
+				lvl.sendParticles(ParticleTypes.PORTAL, p.x, p.y, p.z, 15, 0.9, 0.9, 0.9, 0.1);
+				lvl.sendParticles(ParticleTypes.WITCH, p.x, p.y, p.z, 12, 0.8, 0.8, 0.8, 0.04);
 			}
+			Vec3 endPos = origin.add(dir.scale(24.0));
+			lvl.sendParticles(ParticleTypes.EXPLOSION_EMITTER, endPos.x, endPos.y, endPos.z, 1, 0, 0, 0, 0);
 
 			AABB box = new AABB(origin, origin.add(dir.scale(24.0))).inflate(2.0);
 			for (Entity e : lvl.getEntities(player, box, ent -> ent instanceof LivingEntity && ent.isAlive() && !ent.isSpectator())) {

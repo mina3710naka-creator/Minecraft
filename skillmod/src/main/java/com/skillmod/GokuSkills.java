@@ -73,12 +73,14 @@ public final class GokuSkills {
 			Vec3 dir = player.getLookAngle().normalize();
 			Vec3 origin = player.getEyePosition().add(0, -0.2, 0);
 
-			// 20ブロックのビームを描画＆判定
-			for (double d = 1.0; d <= 20.0; d += 0.8) {
+			// 20ブロックの太いビームを描画＆判定
+			for (double d = 1.0; d <= 20.0; d += 0.6) {
 				Vec3 pos = origin.add(dir.scale(d));
-				lvl.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, pos.x, pos.y, pos.z, 5, 0.25, 0.25, 0.25, 0.02);
-				lvl.sendParticles(ParticleTypes.END_ROD, pos.x, pos.y, pos.z, 2, 0.15, 0.15, 0.15, 0.01);
+				lvl.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, pos.x, pos.y, pos.z, 10, 0.45, 0.45, 0.45, 0.03);
+				lvl.sendParticles(ParticleTypes.END_ROD, pos.x, pos.y, pos.z, 5, 0.25, 0.25, 0.25, 0.02);
 			}
+			Vec3 tip = origin.add(dir.scale(20.0));
+			lvl.sendParticles(ParticleTypes.EXPLOSION_EMITTER, tip.x, tip.y, tip.z, 1, 0, 0, 0, 0);
 
 			Vec3 end = origin.add(dir.scale(20.0));
 			AABB beamBox = new AABB(origin, end).inflate(1.3);
