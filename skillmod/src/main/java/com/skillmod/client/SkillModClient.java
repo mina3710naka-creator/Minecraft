@@ -22,14 +22,14 @@ public class SkillModClient implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(SkillNet.SyncPayload.TYPE, (payload, ctx) -> {
 			ctx.client().execute(() -> {
 				ClientSkillState.updateFromTag(payload.tag());
-				if (Minecraft.getInstance().screen instanceof SkillBookScreen bookScreen) {
+				if (Minecraft.getInstance().gui.screen() instanceof SkillBookScreen bookScreen) {
 					bookScreen.refresh();
 				}
 			});
 		});
 
 		ClientPlayNetworking.registerGlobalReceiver(SkillNet.OpenBookPayload.TYPE, (payload, ctx) -> {
-			ctx.client().execute(() -> Minecraft.getInstance().setScreen(new SkillBookScreen()));
+			ctx.client().execute(() -> Minecraft.getInstance().setScreenAndShow(new SkillBookScreen()));
 		});
 
 		ClientPlayNetworking.registerGlobalReceiver(SkillNet.MotionPayload.TYPE, (payload, ctx) -> {

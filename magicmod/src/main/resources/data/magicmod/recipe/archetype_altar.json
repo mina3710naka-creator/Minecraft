@@ -2,14 +2,13 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "CDC",
-    "OSO",
-    "OOO"
+    " L ",
+    "ISI",
+    "SSS"
   ],
   "key": {
-    "C": "magicmod:crystal_shard",
-    "D": "minecraft:diamond",
-    "O": "minecraft:obsidian",
+    "L": "minecraft:lapis_lazuli",
+    "I": "minecraft:iron_ingot",
     "S": "minecraft:smooth_stone"
   },
   "result": {

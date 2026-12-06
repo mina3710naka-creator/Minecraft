@@ -102,7 +102,6 @@ public final class LuffySkills {
 					// 強いノックバック
 					Vec3 knock = fixedDir[0].scale(1.6).add(0, 0.45, 0);
 					living.push(knock.x, knock.y, knock.z);
-					living.hurtMarked = true;
 
 					// ヒットエフェクト
 					lvl.sendParticles(ParticleTypes.EXPLOSION,

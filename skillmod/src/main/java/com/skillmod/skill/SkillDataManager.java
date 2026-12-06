@@ -57,7 +57,7 @@ public final class SkillDataManager {
 
 		if (!player.isCreative()) {
 			if (!hasRequiredItems(player, skill)) {
-				player.displayClientMessage(Component.literal("§c材料が足りません！"), true);
+				player.sendSystemMessage(Component.literal("§c材料が足りません！"));
 				return false;
 			}
 			consumeRequiredItems(player, skill);
@@ -68,7 +68,7 @@ public final class SkillDataManager {
 
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
 				SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.8F, 1.2F);
-		player.displayClientMessage(Component.literal("§a技「" + skill.displayName() + "」を本に登録しました！"), true);
+		player.sendSystemMessage(Component.literal("§a技「" + skill.displayName() + "」を本に登録しました！"));
 		SkillNet.syncToPlayer(player);
 		return true;
 	}
@@ -86,7 +86,7 @@ public final class SkillDataManager {
 			return false;
 		}
 		state.selectedSkill = skillId;
-		player.displayClientMessage(Component.literal("§b技「" + skill.displayName() + "」を選択しました"), true);
+		player.sendSystemMessage(Component.literal("§b技「" + skill.displayName() + "」を選択しました"));
 		SkillNet.syncToPlayer(player);
 		return true;
 	}
@@ -97,7 +97,7 @@ public final class SkillDataManager {
 	public static boolean executeSelectedSkill(ServerPlayer player) {
 		PlayerState state = get(player.getUUID());
 		if (state.selectedSkill == null || state.selectedSkill.isEmpty()) {
-			player.displayClientMessage(Component.literal("§e技が選択されていません。Shift+右クリックで本を開いてください。"), true);
+			player.sendSystemMessage(Component.literal("§e技が選択されていません。Shift+右クリックで本を開いてください。"));
 			return false;
 		}
 		SkillDefinition skill = SkillRegistry.getSkill(state.selectedSkill);
@@ -107,7 +107,7 @@ public final class SkillDataManager {
 		long gameTime = player.level().getGameTime();
 		if (!player.isCreative() && gameTime < state.cooldownEndTick) {
 			long remainSec = (state.cooldownEndTick - gameTime + 19) / 20;
-			player.displayClientMessage(Component.literal("§cクールダウン中（あと " + remainSec + " 秒）"), true);
+			player.sendSystemMessage(Component.literal("§cクールダウン中（あと " + remainSec + " 秒）"));
 			return false;
 		}
 

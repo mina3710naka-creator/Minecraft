@@ -10,7 +10,7 @@ import com.skillmod.skill.SkillRegistry;
 
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -88,7 +88,7 @@ public class SkillBookScreen extends Screen {
 	}
 
 	@Override
-	public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
 		int panelW = 360;
 		int panelH = 210;
 		int left = (this.width - panelW) / 2;
@@ -100,7 +100,7 @@ public class SkillBookScreen extends Screen {
 		g.fill(left + 120, top + 28, left + 121, top + panelH - 10, 0xFFBDBDBD);
 
 		// タイトル
-		g.drawString(this.font, "§l技の書 - キャラクタースキル", left + 12, top + 10, 0xFF3E2723, false);
+		g.text(this.font, "§l技の書 - キャラクタースキル", left + 12, top + 10, 0xFF3E2723, false);
 
 		// 技の詳細描画
 		List<SkillDefinition> skills = SkillRegistry.getSkillsForCharacter(selectedCharId);
@@ -109,30 +109,30 @@ public class SkillBookScreen extends Screen {
 
 		for (SkillDefinition skill : skills) {
 			g.fill(left + 126, skillY - 2, left + panelW - 10, skillY + 82, 0xFFD7CCC8);
-			g.drawString(this.font, "§l" + skill.displayName(), left + 132, skillY + 4, 0xFF1A1A1A, false);
-			g.drawWordWrap(this.font, Component.literal(skill.description()), left + 132, skillY + 16, panelW - 148, 0xFF424242, false);
+			g.text(this.font, "§l" + skill.displayName(), left + 132, skillY + 4, 0xFF1A1A1A, false);
+			g.textWithWordWrap(this.font, Component.literal(skill.description()), left + 132, skillY + 16, panelW - 148, 0xFF424242);
 
 			if (!ClientSkillState.isUnlocked(skill.id())) {
 				if (isCreative) {
-					g.drawString(this.font, "§2クリエイティブ: 無料登録可能", left + 132, skillY + 40, 0xFF2E7D32, false);
+					g.text(this.font, "§2クリエイティブ: 無料登録可能", left + 132, skillY + 40, 0xFF2E7D32, false);
 				} else {
-					g.drawString(this.font, "必要材料:", left + 132, skillY + 40, 0xFF5D4037, false);
+					g.text(this.font, "必要材料:", left + 132, skillY + 40, 0xFF5D4037, false);
 					int itemX = left + 185;
 					for (SkillCost cost : skill.costs()) {
 						ItemStack stack = cost.toStack();
-						g.renderItem(stack, itemX, skillY + 35);
-						g.drawString(this.font, "x" + cost.count(), itemX + 16, skillY + 40, 0xFF1A1A1A, false);
+						g.item(stack, itemX, skillY + 35);
+						g.text(this.font, "x" + cost.count(), itemX + 16, skillY + 40, 0xFF1A1A1A, false);
 						itemX += 38;
 					}
 				}
 			} else {
-				g.drawString(this.font, "§2登録済み（右クリックで発動可能）", left + 132, skillY + 40, 0xFF2E7D32, false);
+				g.text(this.font, "§2登録済み（右クリックで発動可能）", left + 132, skillY + 40, 0xFF2E7D32, false);
 			}
 
 			skillY += 90;
 		}
 
-		super.render(g, mouseX, mouseY, partialTick);
+		super.extractRenderState(g, mouseX, mouseY, partialTick);
 	}
 
 	@Override

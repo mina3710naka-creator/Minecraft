@@ -1,0 +1,13 @@
+{
+	"required": true,
+	"package": "com.skillmod.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"mixins": [],
+	"client": [
+		"SkillHumanoidModelMixin",
+		"SkillFirstPersonMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}
