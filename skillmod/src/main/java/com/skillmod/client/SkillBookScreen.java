@@ -77,12 +77,11 @@ public class SkillBookScreen extends Screen {
 					ClientPlayNetworking.send(new SkillNet.UnlockSkillPayload(skill.id()));
 				}).bounds(left + 130, skillY + 58, 130, 20).build());
 			} else if (selected) {
-				Button b = Button.builder(Component.literal("★ 選択中"), btn -> {})
-						.bounds(left + 130, skillY + 58, 100, 20).build();
-				b.active = false;
-				this.addRenderableWidget(b);
+				this.addRenderableWidget(Button.builder(Component.literal("★ セット解除"), btn -> {
+					ClientPlayNetworking.send(new SkillNet.SelectSkillPayload(""));
+				}).bounds(left + 130, skillY + 58, 100, 20).build());
 			} else {
-				this.addRenderableWidget(Button.builder(Component.literal("この技を選択"), btn -> {
+				this.addRenderableWidget(Button.builder(Component.literal("セットする"), btn -> {
 					ClientPlayNetworking.send(new SkillNet.SelectSkillPayload(skill.id()));
 				}).bounds(left + 130, skillY + 58, 100, 20).build());
 			}

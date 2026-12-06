@@ -82,6 +82,12 @@ public final class SkillDataManager {
 			return false;
 		}
 		List<String> unlocked = SkillBookData.getUnlocked(book);
+		if (skillId == null || skillId.isEmpty()) {
+			SkillBookData.save(book, unlocked, "");
+			player.sendSystemMessage(Component.literal("§7技のセットを解除しました"));
+			SkillNet.syncToPlayer(player);
+			return true;
+		}
 		if (!unlocked.contains(skillId)) {
 			return false;
 		}
@@ -90,7 +96,7 @@ public final class SkillDataManager {
 			return false;
 		}
 		SkillBookData.save(book, unlocked, skillId);
-		player.sendSystemMessage(Component.literal("§b技「" + skill.displayName() + "」を選択しました"));
+		player.sendSystemMessage(Component.literal("§b技「" + skill.displayName() + "」をセットしました"));
 		SkillNet.syncToPlayer(player);
 		return true;
 	}
