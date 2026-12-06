@@ -56,7 +56,7 @@ public final class Parser {
 		THROW("投げ飛ばし", 3, Trigger.HIT), COMBO("コンボ", 4, Trigger.HIT), SOUL_EATER("魂喰らい", 4, Trigger.KILL),
 		MINE_TRAP("地雷", 4, Trigger.USE), SENTRY("砲台", 5, Trigger.USE), HEAL_ZONE("回復結界", 4, Trigger.USE),
 		FIRE_ZONE("炎の領域", 4, Trigger.USE),
-		CUSTOM("AIオリジナル", 4),
+		COMMAND("AIコマンド", 4),
 		// ---- 専用(2つずつ)
 		IAI("居合", 4, Trigger.USE, ItemCat.SWORD), WHIRLWIND("旋風斬", 4, Trigger.USE, ItemCat.SWORD),
 		CLEAVE("地割れ", 4, Trigger.USE, ItemCat.AXE), TIMBER("伐採", 3, Trigger.MINE, ItemCat.AXE),
@@ -496,8 +496,8 @@ public final class Parser {
 		Trigger t = Trigger.valueOf(e.trigger());
 		Action a = Action.valueOf(e.action());
 		StringBuilder sb = new StringBuilder(t.label).append(" → ");
-		if (a == Action.CUSTOM) {
-			sb.append("★").append(CustomSkill.nameOf(e.arg()));
+		if (a == Action.COMMAND) {
+			sb.append("⚡").append(CommandSkill.nameOf(e.arg()));
 		} else {
 			sb.append(a.label);
 			String[] arg = e.arg().split(";");

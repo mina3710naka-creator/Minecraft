@@ -258,14 +258,6 @@ public final class GeminiClient {
 	}
 
 	private static String buildPrompt(String userText, ItemStack targetItem) {
-		StringBuilder actionsList = new StringBuilder();
-		for (Parser.Action a : Parser.Action.values()) {
-			if (!a.usableOn(targetItem)) {
-				continue;
-			}
-			actionsList.append(a.name()).append(" (").append(a.label).append("), ");
-		}
-
 		StringBuilder triggersList = new StringBuilder();
 		for (Parser.Trigger t : Parser.Trigger.values()) {
 			triggersList.append(t.name()).append(" (").append(t.label).append("), ");
@@ -274,68 +266,60 @@ public final class GeminiClient {
 		String itemInfo = (targetItem == null || targetItem.isEmpty()) ? "なし (汎用アイテム)" : targetItem.getItem().toString();
 
 		return """
-				You are an RPG game ability creator & interpreter for Minecraft.
-				Convert the user's arbitrary text into the best matching game ability settings.
-				If an existing single Action in Valid Actions matches well, use it.
-				If the user asks for a NEW, unique, multi-step, or creative effect not covered by a single Valid Action (e.g. combining movement + particles + debuff + sound, backstep, custom visual flair, unusual combinations), set "action": "CUSTOM" and design a brand-new ability in the "custom" object!
+				You are a Minecraft Java Edition (1.21+ / 26.3) command designer.
+				Convert the user's arbitrary Japanese/English text into a sequence of vanilla Minecraft server commands that faithfully reproduce the requested ability!
+				Do NOT pick pre-defined mod actions; ALWAYS set "action": "COMMAND" and create the effect purely using Minecraft commands.
 
 				Valid Triggers:
 				%s
 
-				Valid Actions (available for this item):
-				%s
-
 				Target Item: %s
 
-				Rules:
-				1. trigger: Choose the most fitting Trigger name from Valid Triggers.
-				2. action: Choose a Valid Action name, OR "CUSTOM" to invent a new composite ability.
-				3. arg (only when action is NOT CUSTOM):
-				   - For POTION: "<potion_id>;<self|target>" (e.g. "speed;self", "poison;target", "regeneration;self")
-				   - For PLACE: "<minecraft:block_id>;<FEET|TARGET|WALL|AROUND|FRONT>;<1 for temp, 0 for perm>"
-				   - Otherwise "".
-				4. custom (REQUIRED when action is "CUSTOM", omit otherwise):
-				   {
-				     "name": "<short Japanese skill name, max 12 chars>",
-				     "steps": [ ... 1 to 6 steps ... ]
-				   }
-				   Available step ops:
-				   - {"op":"DAMAGE", "who":"TARGET|NEAR|TARGET_NEAR|FRONT", "radius":4, "amount":5, "kind":"physical|magic|fire|lightning|explosion"}
-				   - {"op":"POTION", "who":"SELF|TARGET|NEAR|ALLY", "id":"<effect_id e.g. speed/invisibility/levitation/blindness/glowing/poison/wither/resistance/regeneration/slow_falling>", "sec":5, "amp":0, "radius":5}
-				   - {"op":"LAUNCH", "who":"SELF|TARGET|NEAR|PULL", "forward":1.2, "up":0.5, "away":1.0, "radius":5} (negative forward = backstep!)
-				   - {"op":"IGNITE", "who":"TARGET|NEAR|TARGET_NEAR", "sec":4, "radius":4}
-				   - {"op":"FREEZE", "who":"TARGET|NEAR|TARGET_NEAR", "sec":4, "radius":4}
-				   - {"op":"HEAL", "who":"SELF|ALLY", "amount":4, "radius":6}
-				   - {"op":"FEED", "amount":4}
-				   - {"op":"CLEANSE"}
-				   - {"op":"LIGHTNING", "where":"TARGET|SELF", "count":1}
-				   - {"op":"EXPLODE", "where":"TARGET|SELF", "radius":3.5, "amount":6}
-				   - {"op":"FIREBALL", "count":1}
-				   - {"op":"TELEPORT", "mode":"FORWARD|BEHIND", "dist":8}
-				   - {"op":"PLACE", "id":"minecraft:<block_id>", "where":"FEET|TARGET|AROUND|WALL|FRONT", "temp":true, "sec":8}
-				   - {"op":"FIREWORK", "count":1}
-				   - {"op":"SUMMON_WOLF", "sec":20}
-				   - {"op":"REPAIR", "amount":10}
-				   - {"op":"PARTICLE", "where":"SELF|TARGET|FRONT|LINE", "id":"<particle_id e.g. cherry_leaves/soul_fire_flame/end_rod/sonic_boom/heart/portal/snowflake/dragon_breath/witch/electric_spark>", "shape":"burst|ring|line|rise", "count":24, "radius":2.5}
-				   - {"op":"SOUND", "id":"<sound_id e.g. entity.ender_dragon.growl/block.amethyst_block.chime/entity.enderman.teleport/block.bell.use/entity.lightning_bolt.thunder>", "pitch":1.0}
-				5. power: Integer 1 to 5 (or up to 10 for very grand descriptions).
-				6. seconds: Duration in seconds (0 to 10).
-				7. chance: Activation probability percentage (1 to 100, default 100).
-				8. cd: Cooldown in game ticks (20 ticks = 1 second, e.g. 0, 40, 100).
+				Available runtime placeholders (automatically replaced when triggered):
+				- @s : the player who owns the item (execution context is `at @s as @s`)
+				- {{self}} : player's UUID
+				- {{target}} : hit/nearest target entity UUID (commands using {{target}} are skipped if no target exists)
+				- {{tx}} {{ty}} {{tz}} : target entity position, or the position the player is looking at (always available)
+				- {{x}} {{y}} {{z}} : player's current position
+				- {{power}} : integer power 1..10
+				- {{sec}} : integer duration in seconds
+
+				Command examples (use valid 1.21+ / 26.3 vanilla syntax, no leading slash):
+				- Damage enemy: "damage {{target}} 6 minecraft:magic by @s"
+				- AoE damage around aim/target: "execute positioned {{tx}} {{ty}} {{tz}} run damage @e[type=!player,distance=..4] 5 minecraft:explosion by @s"
+				- Summon lightning: "execute positioned {{tx}} {{ty}} {{tz}} run summon minecraft:lightning_bolt ~ ~ ~"
+				- Summon TNT / arrow / fireball / mob: "execute positioned {{tx}} {{ty}} {{tz}} run summon minecraft:tnt ~ ~ ~ {fuse:10}"
+				- Potion effect (self / enemy): "effect give @s minecraft:speed 5 1 true", "execute positioned {{tx}} {{ty}} {{tz}} run effect give @e[type=!player,distance=..5] minecraft:blindness 4 0"
+				- Particles (including colored dust): "particle minecraft:cherry_leaves ~ ~1 ~ 1.5 0.5 1.5 0.05 40", "particle minecraft:dust{color:[1.0,0.2,0.5],scale:1.5} ~ ~1 ~ 1.0 0.5 1.0 0 30"
+				- Sound: "playsound minecraft:entity.ender_dragon.growl player @a ~ ~ ~ 1.0 1.2"
+				- Movement / teleport: "execute at @s positioned ^ ^0.4 ^-2 run tp @s ~ ~ ~", "execute at @s run tp @s ^ ^ ^6"
+				- Blocks (keep small!): "execute positioned {{tx}} {{ty}} {{tz}} run setblock ~ ~ ~ minecraft:cobweb keep"
+				- Actionbar message: "title @s actionbar {\\"text\\":\\"スキル発動！\\",\\"color\\":\\"gold\\"}"
+
+				Safety Rules:
+				1. NEVER use server-admin commands (stop, op, ban, kick, gamerule, reload, etc.).
+				2. ALWAYS exclude players when targeting @e (e.g. @e[type=!player,distance=..8]). NEVER run bare `kill @a` or `kill @e`.
+				3. Max 8 commands, each under 280 characters.
+				4. Choose the best matching Trigger from Valid Triggers.
+				5. Provide a short, cool Japanese skill name in "name" (max 12 chars).
 
 				Output MUST be ONLY valid JSON:
 				{
 				  "trigger": "TRIGGER_NAME",
-				  "action": "ACTION_NAME_OR_CUSTOM",
-				  "arg": "",
+				  "action": "COMMAND",
+				  "name": "桜花雷撃",
+				  "commands": [
+				    "command 1",
+				    "command 2"
+				  ],
 				  "power": 3,
-				  "seconds": 0,
+				  "seconds": 5,
 				  "chance": 100,
 				  "cd": 40
 				}
 
 				User text: %s
-				""".formatted(triggersList, actionsList, itemInfo, GSON.toJson(userText));
+				""".formatted(triggersList, itemInfo, GSON.toJson(userText));
 	}
 
 	private static String callGeminiApi(String prompt) throws IOException, InterruptedException {
@@ -441,8 +425,9 @@ public final class GeminiClient {
 
 			JsonObject obj = elem.getAsJsonObject();
 			String trigger = getString(obj, "trigger", "USE");
-			String action = getString(obj, "action", "SLASH");
+			String action = getString(obj, "action", "COMMAND");
 			String arg = getString(obj, "arg", "");
+			String skillName = getString(obj, "name", "AIコマンド");
 			int power = getInt(obj, "power", 1);
 			int seconds = getInt(obj, "seconds", 0);
 			int chance = getInt(obj, "chance", 100);
@@ -459,29 +444,33 @@ public final class GeminiClient {
 			try {
 				act = Parser.Action.valueOf(action);
 			} catch (IllegalArgumentException e) {
-				act = Parser.Action.SLASH;
+				act = Parser.Action.COMMAND;
 			}
 			if (!act.usableOn(targetItem)) {
 				return null;
 			}
 
-			if (act == Parser.Action.CUSTOM) {
-				String customJson = null;
-				if (obj.has("custom") && obj.get("custom").isJsonObject()) {
-					customJson = CustomSkill.sanitizeAndSerialize(obj.getAsJsonObject("custom"));
+			if (act == Parser.Action.COMMAND) {
+				String cmdJson = null;
+				if (obj.has("commands") && obj.get("commands").isJsonArray()) {
+					cmdJson = CommandSkill.sanitizeAndSerialize(skillName, obj.getAsJsonArray("commands"));
 				} else if (!arg.isEmpty()) {
 					try {
-						JsonElement customElem = JsonParser.parseString(arg);
-						if (customElem.isJsonObject()) {
-							customJson = CustomSkill.sanitizeAndSerialize(customElem.getAsJsonObject());
+						JsonElement cmdElem = JsonParser.parseString(arg);
+						if (cmdElem.isJsonObject()) {
+							JsonObject co = cmdElem.getAsJsonObject();
+							String n = getString(co, "name", skillName);
+							if (co.has("commands") && co.get("commands").isJsonArray()) {
+								cmdJson = CommandSkill.sanitizeAndSerialize(n, co.getAsJsonArray("commands"));
+							}
 						}
 					} catch (Exception ignored) {
 					}
 				}
-				if (customJson == null) {
+				if (cmdJson == null) {
 					return null;
 				}
-				arg = customJson;
+				arg = cmdJson;
 			}
 
 			power = Math.max(1, Math.min(10, power));

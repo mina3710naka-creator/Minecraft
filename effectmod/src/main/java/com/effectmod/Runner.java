@@ -285,7 +285,7 @@ public final class Runner {
 			}
 			case POTION -> potion(p, lv, e, target);
 			case PLACE -> place(p, lv, e, target);
-			case CUSTOM -> CustomSkill.run(p, lv, e, target, stack);
+			case COMMAND -> CommandSkill.run(p, lv, e, target);
 			default -> Skills.run(p, lv, e, target, stack, Parser.Action.valueOf(e.action()));
 		}
 	}

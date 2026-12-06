@@ -31,6 +31,11 @@ final class EffectCommands {
 					}
 					for (Entry e : es) {
 						msg(c, "・" + Parser.label(e) + "  「" + e.text() + "」", ChatFormatting.LIGHT_PURPLE);
+						if ("COMMAND".equals(e.action())) {
+							for (String cmd : CommandSkill.commandsOf(e.arg())) {
+								msg(c, "   /" + cmd, ChatFormatting.GRAY);
+							}
+						}
 					}
 					return es.size();
 				}))
