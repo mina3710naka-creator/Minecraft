@@ -207,7 +207,7 @@ public final class Parser {
 	private static final Pattern ID = Pattern.compile("[a-z0-9_.-]+:[a-z0-9_/.-]+");
 	private static final Pattern WORD = Pattern.compile("[a-z][a-z_]{2,}");
 
-	public static final int MAX_TEXT = 120;
+	public static final int MAX_TEXT = 200;
 
 	private static final String[][] POTIONS = {
 			{"fire_resistance", "火炎耐性", "耐火"}, {"haste", "採掘速度", "ヘイスト"}, {"mining_fatigue", "採掘疲労"},

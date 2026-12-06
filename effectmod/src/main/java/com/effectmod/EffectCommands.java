@@ -62,15 +62,16 @@ final class EffectCommands {
 							if (st.isEmpty()) {
 								return msg(c, "付けたいアイテムを手に持ってください", ChatFormatting.RED);
 							}
-							String text = StringArgumentType.getString(c, "text");
-							Parser.Result r = Parser.parse(text, st);
-							if (r.ok()) {
-								return applyCmd(c, p, st, r.entry());
+							String rawText = StringArgumentType.getString(c, "text");
+							String query = Macros.expand(rawText).trim();
+							if (query.isEmpty()) {
+								return msg(c, "文章を入力してください", ChatFormatting.RED);
 							}
 							if (GeminiClient.hasApiKey()) {
-								msg(c, "AIが文章を解釈中...", ChatFormatting.YELLOW);
-								GeminiClient.interpretAsync(text, st).thenAccept(aiResult -> {
-									p.level().getServer().execute(() -> {
+								msg(c, "AIがコマンドを作成・検証中...", ChatFormatting.YELLOW);
+								var server = p.level().getServer();
+								GeminiClient.interpretAsync(query, st, server).thenAccept(aiResult -> {
+									server.execute(() -> {
 										if (p.getMainHandItem() != st) {
 											return;
 										}
@@ -83,6 +84,10 @@ final class EffectCommands {
 								});
 								return 1;
 							}
+							Parser.Result r = Parser.parse(query, st);
+							if (r.ok()) {
+								return applyCmd(c, p, st, r.entry());
+							}
 							return msg(c, r.error(), ChatFormatting.RED);
 						})))
 				.then(Commands.literal("gemini")
@@ -92,7 +97,11 @@ final class EffectCommands {
 						}))
 						.then(Commands.literal("status").executes(c -> sendGeminiStatus(c, "Gemini AI 現在の状態:")))
 						.then(Commands.literal("test").executes(c -> runGeminiTest(c)))
-						.then(Commands.literal("check").executes(c -> runGeminiTest(c))))
+						.then(Commands.literal("check").executes(c -> runGeminiTest(c)))
+						.then(Commands.literal("clearcache").executes(c -> {
+							int n = GeminiClient.clearCache();
+							return msg(c, "AIコマンドのキャッシュを " + n + " 件消去しました", ChatFormatting.GREEN);
+						})))
 				.then(Commands.literal("clear").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(c -> {
 					ItemStack st = c.getSource().getPlayerOrException().getMainHandItem();
 					st.remove(ModContent.EFFECTS);
@@ -118,8 +127,10 @@ final class EffectCommands {
 		msg(c, "・設定ファイル: " + GeminiClient.getConfigPath(), ChatFormatting.GRAY);
 		msg(c, "・APIキー: " + (hasKey ? "読み込み済み (" + GeminiClient.getMaskedApiKey() + ")" : "未設定"),
 				hasKey ? ChatFormatting.GREEN : ChatFormatting.RED);
+		msg(c, "・動作モード: " + (hasKey ? "AIコマンド専用モード (全ての文章をコマンドで再現)" : "定型キーワードのみ"),
+				hasKey ? ChatFormatting.AQUA : ChatFormatting.GRAY);
 		msg(c, "・使用モデル: " + GeminiClient.getModel(), ChatFormatting.AQUA);
-		msg(c, "・キャッシュ件数: " + GeminiClient.getCacheSize() + " 件", ChatFormatting.GRAY);
+		msg(c, "・キャッシュ件数: " + GeminiClient.getCacheSize() + " 件 (/effectmod gemini clearcache で削除可)", ChatFormatting.GRAY);
 		msg(c, "・接続テストを実行するには: /effectmod gemini test", ChatFormatting.YELLOW);
 		return 1;
 	}

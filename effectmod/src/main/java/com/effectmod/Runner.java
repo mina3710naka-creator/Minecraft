@@ -52,8 +52,12 @@ public final class Runner {
 	static BlockState ctxState;
 	private static final Map<String, Long> COOLDOWNS = new HashMap<>();
 	static final List<Temp> TEMPS = new ArrayList<>();
+	private static final List<ScheduledCmd> SCHEDULED_CMDS = new ArrayList<>();
 
 	record Temp(ServerLevel level, BlockPos pos, Block block, long expire, BlockState restore) {
+	}
+
+	record ScheduledCmd(ServerLevel level, java.util.UUID playerId, String cmd, long runAtTick, boolean notifyFailure) {
 	}
 
 	private Runner() {
@@ -138,6 +142,8 @@ public final class Runner {
 			case INTIMIDATE -> 10;
 			case BERSERK -> 200;
 			case ORE_SENSE -> 60;
+			case COMMAND -> ("HIT".equals(e.trigger()) || "KILL".equals(e.trigger()) || "MINE".equals(e.trigger())) ? 5
+					: "PASSIVE".equals(e.trigger()) ? 20 : 10;
 			default -> 20;
 		};
 	}
@@ -293,7 +299,7 @@ public final class Runner {
 			}
 			case POTION -> potion(p, lv, e, target);
 			case PLACE -> place(p, lv, e, target);
-			case COMMAND -> CommandSkill.run(p, lv, e, target);
+			case COMMAND -> CommandSkill.run(p, lv, e, target, ctxPos);
 			default -> Skills.run(p, lv, e, target, stack, act);
 		}
 	}
@@ -427,9 +433,45 @@ public final class Runner {
 		return solid ? BlockPos.containing(en.getX(), en.getBoundingBox().minY - 0.5, en.getZ()) : en.blockPosition();
 	}
 
-	/** 毎tick: 時間で消えるブロック・召喚モブを片付ける。 */
+	static void scheduleCommand(ServerLevel lv, ServerPlayer p, String cmd, int delayTicks, boolean notifyFailure) {
+		if (lv == null || p == null || cmd == null || cmd.isBlank() || SCHEDULED_CMDS.size() >= 256) {
+			return;
+		}
+		long runAt = lv.getGameTime() + Math.max(1, Math.min(CommandSkill.MAX_DELAY_TICKS, delayTicks));
+		SCHEDULED_CMDS.add(new ScheduledCmd(lv, p.getUUID(), cmd, runAt, notifyFailure));
+	}
+
+	/** 毎tick: 時間で消えるブロック・召喚モブ・遅延コマンドを片付ける。 */
 	public static void tickTemps(long unusedTick) {
 		Zones.tick();
+		if (!SCHEDULED_CMDS.isEmpty()) {
+			List<ScheduledCmd> ready = new ArrayList<>();
+			Iterator<ScheduledCmd> ci = SCHEDULED_CMDS.iterator();
+			while (ci.hasNext()) {
+				ScheduledCmd sc = ci.next();
+				if (sc.level().getGameTime() >= sc.runAtTick()) {
+					ready.add(sc);
+					ci.remove();
+				}
+			}
+			if (!ready.isEmpty()) {
+				boolean prevBusy = busy;
+				busy = true;
+				try {
+					for (ScheduledCmd sc : ready) {
+						var srv = sc.level().getServer();
+						if (srv != null) {
+							ServerPlayer sp = srv.getPlayerList().getPlayer(sc.playerId());
+							if (sp != null && sp.isAlive()) {
+								CommandSkill.executeSingle(srv, sp, sc.cmd(), sc.notifyFailure());
+							}
+						}
+					}
+				} finally {
+					busy = prevBusy;
+				}
+			}
+		}
 		Iterator<Summoned> si = ENTS.iterator();
 		while (si.hasNext()) {
 			Summoned s = si.next();

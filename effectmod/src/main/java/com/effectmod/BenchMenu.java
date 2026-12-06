@@ -112,18 +112,22 @@ public class BenchMenu extends AbstractContainerMenu {
 			reply(p, "1つのアイテムに付けられる効果は " + MAX_EFFECTS + " 個までです(「全削除」で消せます)", false);
 			return;
 		}
-		Parser.Result r = Parser.parse(text, st);
-		if (r.ok()) {
-			applyEntry(p, st, r.entry());
+		if (text == null || text.isBlank()) {
+			reply(p, "文章を入力してください", false);
+			return;
+		}
+		String query = Macros.expand(text).trim();
+		if (query.length() > Parser.MAX_TEXT) {
+			reply(p, "文章が長すぎます(" + Parser.MAX_TEXT + "文字まで)", false);
 			return;
 		}
 
-		// 定番キーワードで解釈できなかった場合、Gemini APIキーがあれば非同期で自動解釈
-		// (空入力や文字数上限超過の場合はそのままエラーを返す)
-		if (text != null && !text.isBlank() && text.length() <= Parser.MAX_TEXT && GeminiClient.hasApiKey()) {
-			reply(p, "AIが文章を解釈中...", true);
-			GeminiClient.interpretAsync(text, st).thenAccept(aiResult -> {
-				p.level().getServer().execute(() -> {
+		// AI有効時は定型キーワードへ逃がさず、必ず Gemini により Minecraft コマンドのみで生成する
+		if (GeminiClient.hasApiKey()) {
+			reply(p, "AIがコマンドを作成・検証中...", true);
+			var server = p.level().getServer();
+			GeminiClient.interpretAsync(query, st, server).thenAccept(aiResult -> {
+				server.execute(() -> {
 					// プレイヤーがまだ同じメニューを開いているか確認
 					if (p.containerMenu != this || input.getItem(0) != st) {
 						return;
@@ -132,9 +136,19 @@ public class BenchMenu extends AbstractContainerMenu {
 						reply(p, aiResult.error(), false);
 						return;
 					}
+					if (!Parser.Action.COMMAND.name().equals(aiResult.entry().action())) {
+						reply(p, "AI応答エラー: コマンド以外の形式が返されました", false);
+						return;
+					}
 					applyEntry(p, st, aiResult.entry());
 				});
 			});
+			return;
+		}
+
+		Parser.Result r = Parser.parse(query, st);
+		if (r.ok()) {
+			applyEntry(p, st, r.entry());
 			return;
 		}
 

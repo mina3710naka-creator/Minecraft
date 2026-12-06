@@ -1,0 +1,30 @@
+{
+	"schemaVersion": 1,
+	"id": "skillmod",
+	"version": "${version}",
+	"name": "キャラ技MOD",
+	"description": "材料を払って本にキャラの技を登録し、専用モーションと攻撃判定で技を繰り出すMOD。",
+	"authors": [
+		"you"
+	],
+	"contact": {},
+	"license": "CC0-1.0",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"com.skillmod.SkillMod"
+		],
+		"client": [
+			"com.skillmod.client.SkillModClient"
+		]
+	},
+	"mixins": [
+		"skillmod.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.16.0",
+		"minecraft": ">=26.2",
+		"java": ">=21",
+		"fabric-api": "*"
+	}
+}

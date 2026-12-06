@@ -184,15 +184,22 @@ public class BenchScreen extends AbstractContainerScreen<BenchMenu> {
 		// 入力中の文章の解釈(プレビュー)
 		String v = box == null ? "" : box.getValue();
 		if (!v.isBlank()) {
-			Parser.Result r = Parser.parse(v, st);
-			if (r.ok()) {
-				g.text(font, font.plainSubstrByWidth("解釈: " + Parser.label(r.entry()) + "  (必要Lv" + Parser.cost(r.entry()) + ")", 244),
-						x + 8, y + 155, 0xFF9be89b, false);
-			} else if (EffectClient.aiEnabled && v.length() <= Parser.MAX_TEXT && !r.error().contains("専用です")) {
-				g.text(font, font.plainSubstrByWidth("AI自動解釈: 「付与」を押すとAIが効果を作成します", 244),
-						x + 8, y + 155, 0xFF7fd8ff, false);
+			if (EffectClient.aiEnabled) {
+				if (v.length() > Parser.MAX_TEXT) {
+					g.text(font, font.plainSubstrByWidth("文字数が長すぎます (" + Parser.MAX_TEXT + "文字まで)", 244),
+							x + 8, y + 155, 0xFFff9b9b, false);
+				} else {
+					g.text(font, font.plainSubstrByWidth("AIコマンドモード: 「付与」でMinecraftコマンドを生成します", 244),
+							x + 8, y + 155, 0xFF7fd8ff, false);
+				}
 			} else {
-				g.text(font, font.plainSubstrByWidth("解釈できません: " + r.error(), 244), x + 8, y + 155, 0xFFff9b9b, false);
+				Parser.Result r = Parser.parse(v, st);
+				if (r.ok()) {
+					g.text(font, font.plainSubstrByWidth("解釈: " + Parser.label(r.entry()) + "  (必要Lv" + Parser.cost(r.entry()) + ")", 244),
+							x + 8, y + 155, 0xFF9be89b, false);
+				} else {
+					g.text(font, font.plainSubstrByWidth("解釈できません: " + r.error(), 244), x + 8, y + 155, 0xFFff9b9b, false);
+				}
 			}
 		}
 		if (!status.isEmpty()) {
