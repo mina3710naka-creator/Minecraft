@@ -1,4 +1,4 @@
-﻿package com.skillmod;
+package com.skillmod;
 
 import java.util.List;
 

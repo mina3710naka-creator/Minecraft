@@ -1,6 +1,4 @@
-﻿package com.skillmod;
-
-import com.skillmod.SkillMod;
+package com.skillmod;
 
 import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
 import net.minecraft.core.Registry;
@@ -15,7 +13,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 
 /**
- * MOD縺ｮ繧｢繧､繝・Β逋ｻ骭ｲ縲・ */
+ * MODのアイテム登録。
+ */
 public final class ModItems {
 
 	public static final Item SKILL_BOOK = registerSkillBook();
@@ -35,7 +34,7 @@ public final class ModItems {
 
 	public static void init() {
 		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, TAB, FabricCreativeModeTab.builder()
-				.title(Component.literal("繧ｭ繝｣繝ｩ謚MOD"))
+				.title(Component.literal("キャラ技MOD"))
 				.icon(() -> new ItemStack(SKILL_BOOK))
 				.displayItems((params, output) -> output.accept(SKILL_BOOK))
 				.build());

@@ -1,4 +1,4 @@
-﻿package com.skillmod;
+package com.skillmod;
 
 import com.skillmod.SkillMod;
 import com.skillmod.SkillDataManager;

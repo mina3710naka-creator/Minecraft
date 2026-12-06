@@ -1,4 +1,4 @@
-﻿package com.skillmod.client;
+package com.skillmod.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 

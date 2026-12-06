@@ -1,4 +1,4 @@
-﻿package com.skillmod.client;
+package com.skillmod.client;
 
 import java.util.UUID;
 

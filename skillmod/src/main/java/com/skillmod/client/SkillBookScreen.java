@@ -1,11 +1,11 @@
-﻿package com.skillmod.client;
+package com.skillmod.client;
 
 import java.util.List;
 
-import com.skillmod.SkillNet;
 import com.skillmod.SkillCharacter;
 import com.skillmod.SkillCost;
 import com.skillmod.SkillDefinition;
+import com.skillmod.SkillNet;
 import com.skillmod.SkillRegistry;
 
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -17,13 +17,14 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * 縲梧橿縺ｮ譖ｸ縲阪・GUI逕ｻ髱｢縲ゅく繝｣繝ｩ繧ｯ繧ｿ繝ｼ縺ｨ謚繧帝∈縺ｳ縲∵攝譁吶ｒ謇輔▲縺ｦ逋ｻ骭ｲ繝ｻ驕ｸ謚槭〒縺阪ｋ縲・ */
+ * 「技の書」のGUI画面。キャラクターと技を選び、材料を払って登録・選択できる。
+ */
 public class SkillBookScreen extends Screen {
 
 	private String selectedCharId = SkillCharacter.LUFFY.id();
 
 	public SkillBookScreen() {
-		super(Component.literal("謚縺ｮ譖ｸ"));
+		super(Component.literal("技の書"));
 	}
 
 	@Override
@@ -42,11 +43,10 @@ public class SkillBookScreen extends Screen {
 		int left = (this.width - panelW) / 2;
 		int top = (this.height - panelH) / 2;
 
-		// 蟾ｦ蛛ｴ: 繧ｭ繝｣繝ｩ繧ｯ繧ｿ繝ｼ驕ｸ謚槭・繧ｿ繝ｳ
 		int charY = top + 34;
 		for (SkillCharacter ch : SkillRegistry.getCharacters()) {
 			boolean active = ch.id().equals(selectedCharId);
-			String label = (active ? "笆ｶ " : "") + ch.displayName();
+			String label = (active ? "▶ " : "") + ch.displayName();
 			this.addRenderableWidget(Button.builder(Component.literal(label), btn -> {
 				selectedCharId = ch.id();
 				refresh();
@@ -54,7 +54,6 @@ public class SkillBookScreen extends Screen {
 			charY += 26;
 		}
 
-		// 蜿ｳ蛛ｴ: 謚縺斐→縺ｮ逋ｻ骭ｲ/驕ｸ謚槭・繧ｿ繝ｳ
 		List<SkillDefinition> skills = SkillRegistry.getSkillsForCharacter(selectedCharId);
 		int skillY = top + 34;
 		boolean isCreative = Minecraft.getInstance().player != null && Minecraft.getInstance().player.isCreative();
@@ -64,25 +63,24 @@ public class SkillBookScreen extends Screen {
 			boolean selected = ClientSkillState.isSelected(skill.id());
 
 			if (!unlocked) {
-				String btnText = isCreative ? "辟｡譁吶〒逋ｻ骭ｲ (繧ｯ繝ｪ繧ｨ)" : "譚先侭繧呈鴛縺｣縺ｦ逋ｻ骭ｲ";
+				String btnText = isCreative ? "無料で登録 (クリエ)" : "材料を払って登録";
 				this.addRenderableWidget(Button.builder(Component.literal(btnText), btn -> {
 					ClientPlayNetworking.send(new SkillNet.UnlockSkillPayload(skill.id()));
 				}).bounds(left + 130, skillY + 58, 130, 20).build());
 			} else if (selected) {
-				Button b = Button.builder(Component.literal("笘・驕ｸ謚樔ｸｭ"), btn -> {})
+				Button b = Button.builder(Component.literal("★ 選択中"), btn -> {})
 						.bounds(left + 130, skillY + 58, 100, 20).build();
 				b.active = false;
 				this.addRenderableWidget(b);
 			} else {
-				this.addRenderableWidget(Button.builder(Component.literal("縺薙・謚繧帝∈謚・), btn -> {
+				this.addRenderableWidget(Button.builder(Component.literal("この技を選択"), btn -> {
 					ClientPlayNetworking.send(new SkillNet.SelectSkillPayload(skill.id()));
 				}).bounds(left + 130, skillY + 58, 100, 20).build());
 			}
 			skillY += 90;
 		}
 
-		// 髢峨§繧九・繧ｿ繝ｳ
-		this.addRenderableWidget(Button.builder(Component.literal("髢峨§繧・), btn -> this.onClose())
+		this.addRenderableWidget(Button.builder(Component.literal("閉じる"), btn -> this.onClose())
 				.bounds(left + panelW - 70, top + panelH - 28, 60, 20).build());
 	}
 
@@ -93,28 +91,26 @@ public class SkillBookScreen extends Screen {
 		int left = (this.width - panelW) / 2;
 		int top = (this.height - panelH) / 2;
 
-		// 閭梧勹繝代ロ繝ｫ・域悽鬚ｨ縺ｮ關ｽ縺｡逹縺・◆濶ｲ・・		g.fill(left - 2, top - 2, left + panelW + 2, top + panelH + 2, 0xFF3E2723);
+		g.fill(left - 2, top - 2, left + panelW + 2, top + panelH + 2, 0xFF3E2723);
 		g.fill(left, top, left + panelW, top + panelH, 0xFFEFEBE9);
 		g.fill(left + 120, top + 28, left + 121, top + panelH - 10, 0xFFBDBDBD);
 
-		// 繧ｿ繧､繝医Ν
-		g.text(this.font, "ﾂｧl謚縺ｮ譖ｸ - 繧ｭ繝｣繝ｩ繧ｯ繧ｿ繝ｼ繧ｹ繧ｭ繝ｫ", left + 12, top + 10, 0xFF3E2723, false);
+		g.text(this.font, "§l技の書 - キャラクタースキル", left + 12, top + 10, 0xFF3E2723, false);
 
-		// 謚縺ｮ隧ｳ邏ｰ謠冗判
 		List<SkillDefinition> skills = SkillRegistry.getSkillsForCharacter(selectedCharId);
 		int skillY = top + 34;
 		boolean isCreative = Minecraft.getInstance().player != null && Minecraft.getInstance().player.isCreative();
 
 		for (SkillDefinition skill : skills) {
 			g.fill(left + 126, skillY - 2, left + panelW - 10, skillY + 82, 0xFFD7CCC8);
-			g.text(this.font, "ﾂｧl" + skill.displayName(), left + 132, skillY + 4, 0xFF1A1A1A, false);
+			g.text(this.font, "§l" + skill.displayName(), left + 132, skillY + 4, 0xFF1A1A1A, false);
 			g.textWithWordWrap(this.font, Component.literal(skill.description()), left + 132, skillY + 16, panelW - 148, 0xFF424242);
 
 			if (!ClientSkillState.isUnlocked(skill.id())) {
 				if (isCreative) {
-					g.text(this.font, "ﾂｧ2繧ｯ繝ｪ繧ｨ繧､繝・ぅ繝・ 辟｡譁咏匳骭ｲ蜿ｯ閭ｽ", left + 132, skillY + 40, 0xFF2E7D32, false);
+					g.text(this.font, "§2クリエイティブ: 無料登録可能", left + 132, skillY + 40, 0xFF2E7D32, false);
 				} else {
-					g.text(this.font, "蠢・ｦ∵攝譁・", left + 132, skillY + 40, 0xFF5D4037, false);
+					g.text(this.font, "必要材料:", left + 132, skillY + 40, 0xFF5D4037, false);
 					int itemX = left + 185;
 					for (SkillCost cost : skill.costs()) {
 						ItemStack stack = cost.toStack();
@@ -124,7 +120,7 @@ public class SkillBookScreen extends Screen {
 					}
 				}
 			} else {
-				g.text(this.font, "ﾂｧ2逋ｻ骭ｲ貂医∩・亥承繧ｯ繝ｪ繝・け縺ｧ逋ｺ蜍募庄閭ｽ・・, left + 132, skillY + 40, 0xFF2E7D32, false);
+				g.text(this.font, "§2登録済み（右クリックで発動可能）", left + 132, skillY + 40, 0xFF2E7D32, false);
 			}
 
 			skillY += 90;
