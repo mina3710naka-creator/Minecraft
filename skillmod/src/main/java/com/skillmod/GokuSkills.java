@@ -55,10 +55,10 @@ public final class GokuSkills {
 			}
 			ServerLevel lvl = player.level();
 			if (chargeTick[0] < 18) {
-				lvl.sendParticles(ParticleTypes.SOUL_FIRE_FLAME,
+				SkillVfx.spawn(lvl, ParticleTypes.SOUL_FIRE_FLAME,
 						player.getX(), player.getY() + 1.0, player.getZ(),
 						4, 0.4, 0.4, 0.4, 0.03);
-				lvl.sendParticles(ParticleTypes.END_ROD,
+				SkillVfx.spawn(lvl, ParticleTypes.END_ROD,
 						player.getX(), player.getY() + 1.0, player.getZ(),
 						2, 0.3, 0.3, 0.3, 0.02);
 				chargeTick[0]++;
@@ -73,14 +73,17 @@ public final class GokuSkills {
 			Vec3 dir = player.getLookAngle().normalize();
 			Vec3 origin = player.getEyePosition().add(0, -0.2, 0);
 
-			// 20ブロックの太いビームを描画＆判定
-			for (double d = 1.0; d <= 20.0; d += 0.6) {
+			// 22ブロックの太いビーム＋衝撃波リングを描画
+			for (double d = 1.0; d <= 22.0; d += 0.5) {
 				Vec3 pos = origin.add(dir.scale(d));
-				lvl.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, pos.x, pos.y, pos.z, 10, 0.45, 0.45, 0.45, 0.03);
-				lvl.sendParticles(ParticleTypes.END_ROD, pos.x, pos.y, pos.z, 5, 0.25, 0.25, 0.25, 0.02);
+				SkillVfx.spawn(lvl, ParticleTypes.SOUL_FIRE_FLAME, pos.x, pos.y, pos.z, 14, 0.55, 0.55, 0.55, 0.04);
+				SkillVfx.spawn(lvl, ParticleTypes.END_ROD, pos.x, pos.y, pos.z, 6, 0.3, 0.3, 0.3, 0.02);
+				if (((int) d) % 4 == 0) {
+					SkillVfx.spawn(lvl, ParticleTypes.CLOUD, pos.x, pos.y, pos.z, 8, 0.9, 0.9, 0.9, 0.03);
+				}
 			}
-			Vec3 tip = origin.add(dir.scale(20.0));
-			lvl.sendParticles(ParticleTypes.EXPLOSION_EMITTER, tip.x, tip.y, tip.z, 1, 0, 0, 0, 0);
+			Vec3 tip = origin.add(dir.scale(22.0));
+			SkillVfx.spawn(lvl, ParticleTypes.EXPLOSION_EMITTER, tip.x, tip.y, tip.z, 2, 0.5, 0.5, 0.5, 0);
 
 			Vec3 end = origin.add(dir.scale(20.0));
 			AABB beamBox = new AABB(origin, end).inflate(1.3);
@@ -96,7 +99,7 @@ public final class GokuSkills {
 					living.hurtServer(lvl, player.damageSources().playerAttack(player), 16.0F);
 					Vec3 knock = dir.scale(2.0).add(0, 0.5, 0);
 					living.push(knock.x, knock.y, knock.z);
-					lvl.sendParticles(ParticleTypes.EXPLOSION,
+					SkillVfx.spawn(lvl, ParticleTypes.EXPLOSION,
 							living.getX(), living.getY() + living.getBbHeight() * 0.5, living.getZ(),
 							1, 0, 0, 0, 0);
 				}

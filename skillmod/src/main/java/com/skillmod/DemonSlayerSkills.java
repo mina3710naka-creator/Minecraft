@@ -104,11 +104,11 @@ public final class DemonSlayerSkills {
 				double x = player.getX() + Math.cos(a) * r;
 				double z = player.getZ() + Math.sin(a) * r;
 				double y = player.getY() + 1.0 + Math.sin(a * 2.0) * 0.6;
-				l.sendParticles(ParticleTypes.FLAME, x, y, z, 12, 0.3, 0.3, 0.3, 0.05);
-				l.sendParticles(ParticleTypes.LAVA, x, y, z, 2, 0.15, 0.15, 0.15, 0.0);
-				l.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, x, y, z, 1, 0.1, 0.1, 0.1, 0.01);
+				SkillVfx.spawn(l, ParticleTypes.FLAME, x, y, z, 18, 0.3, 0.3, 0.3, 0.05);
+				SkillVfx.spawn(l, ParticleTypes.LAVA, x, y, z, 3, 0.15, 0.15, 0.15, 0.0);
+				SkillVfx.spawn(l, ParticleTypes.CAMPFIRE_COSY_SMOKE, x, y, z, 2, 0.1, 0.1, 0.1, 0.01);
 				if (k == 1) {
-					l.sendParticles(ParticleTypes.SWEEP_ATTACK, x, y, z, 1, 0.1, 0.1, 0.1, 0.0);
+					SkillVfx.spawn(l, ParticleTypes.SWEEP_ATTACK, x, y, z, 2, 0.1, 0.1, 0.1, 0.0);
 				}
 			}
 
@@ -120,7 +120,7 @@ public final class DemonSlayerSkills {
 					if (e instanceof LivingEntity living) {
 						living.hurtServer(l, player.damageSources().playerAttack(player), 14.0F);
 						living.igniteForSeconds(5);
-						l.sendParticles(ParticleTypes.FLAME,
+						SkillVfx.spawn(l, ParticleTypes.FLAME,
 								living.getX(), living.getY() + 1.0, living.getZ(),
 								15, 0.4, 0.5, 0.4, 0.08);
 					}
@@ -145,9 +145,15 @@ public final class DemonSlayerSkills {
 				player.push(dir.x * 0.6, 0.05, dir.z * 0.6);
 				lvl.playSound(null, player.getX(), player.getY(), player.getZ(),
 						SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 1.0F, 1.1F + hit[0] * 0.15F);
-				lvl.sendParticles(ParticleTypes.SPLASH, player.getX(), player.getY() + 1.0, player.getZ(), 35, 1.4, 0.7, 1.4, 0.15);
-				lvl.sendParticles(ParticleTypes.BUBBLE_POP, player.getX(), player.getY() + 1.0, player.getZ(), 15, 1.2, 0.6, 1.2, 0.05);
-				lvl.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, player.getX() + dir.x * 1.5, player.getY() + 1.0, player.getZ() + dir.z * 1.5, 8, 0.5, 0.4, 0.5, 0.03);
+				// 水の竜が蛇行しながら突進する軌道
+				for (double d = 0.5; d <= 4.5; d += 0.5) {
+					double wave = Math.sin(d * 1.5 + hit[0] * 2.0) * 1.2;
+					Vec3 side = new Vec3(-dir.z, 0, dir.x).normalize().scale(wave);
+					Vec3 p = player.position().add(0, 1.0 + Math.cos(d) * 0.4, 0).add(dir.scale(d)).add(side);
+					SkillVfx.spawn(lvl, ParticleTypes.SPLASH, p.x, p.y, p.z, 12, 0.3, 0.3, 0.3, 0.1);
+					SkillVfx.spawn(lvl, ParticleTypes.BUBBLE_POP, p.x, p.y, p.z, 5, 0.2, 0.2, 0.2, 0.05);
+					SkillVfx.spawn(lvl, ParticleTypes.SOUL_FIRE_FLAME, p.x, p.y, p.z, 3, 0.15, 0.15, 0.15, 0.02);
+				}
 
 				AABB box = player.getBoundingBox().inflate(3.5, 1.5, 3.5).move(dir.scale(1.5));
 				for (Entity e : lvl.getEntities(player, box, ent -> ent instanceof LivingEntity && ent.isAlive() && !ent.isSpectator())) {
@@ -169,9 +175,10 @@ public final class DemonSlayerSkills {
 			Vec3 center = player.position().add(player.getLookAngle().normalize().scale(2.5));
 			lvl.playSound(null, center.x, center.y, center.z,
 					SoundEvents.GENERIC_SPLASH, SoundSource.PLAYERS, 1.2F, 0.8F);
-			for (double y = 0.2; y <= 5.0; y += 0.6) {
-				lvl.sendParticles(ParticleTypes.SPLASH, center.x, center.y + y, center.z, 18, 1.0, 0.3, 1.0, 0.15);
-				lvl.sendParticles(ParticleTypes.CLOUD, center.x, center.y + y, center.z, 4, 0.8, 0.2, 0.8, 0.04);
+			for (double y = 0.2; y <= 7.0; y += 0.5) {
+				double spread = y > 5.0 ? 2.2 : 1.0;
+				SkillVfx.spawn(lvl, ParticleTypes.SPLASH, center.x, center.y + y, center.z, 25, spread, 0.3, spread, 0.18);
+				SkillVfx.spawn(lvl, ParticleTypes.CLOUD, center.x, center.y + y, center.z, 5, spread * 0.8, 0.2, spread * 0.8, 0.05);
 			}
 
 			AABB box = new AABB(center.x - 3.5, center.y - 1.0, center.z - 3.5,
@@ -200,10 +207,12 @@ public final class DemonSlayerSkills {
 			Vec3 dash = new Vec3(dir.x, 0.08, dir.z).normalize().scale(2.6);
 			player.push(dash.x, dash.y, dash.z);
 
-			for (double d = 0; d <= 14.0; d += 0.6) {
-				Vec3 p = start.add(dir.scale(d));
-				l.sendParticles(ParticleTypes.ELECTRIC_SPARK, p.x, p.y, p.z, 10, 0.35, 0.35, 0.35, 0.08);
-				l.sendParticles(ParticleTypes.END_ROD, p.x, p.y, p.z, 2, 0.15, 0.15, 0.15, 0.02);
+			for (double d = 0; d <= 14.0; d += 0.5) {
+				double zigzag = (d % 2.0 < 1.0 ? 0.6 : -0.6);
+				Vec3 side = new Vec3(-dir.z, 0, dir.x).normalize().scale(zigzag);
+				Vec3 p = start.add(dir.scale(d)).add(side);
+				SkillVfx.spawn(l, ParticleTypes.ELECTRIC_SPARK, p.x, p.y, p.z, 14, 0.3, 0.3, 0.3, 0.1);
+				SkillVfx.spawn(l, ParticleTypes.END_ROD, p.x, p.y, p.z, 3, 0.15, 0.15, 0.15, 0.03);
 			}
 			AABB box = new AABB(start, start.add(dir.scale(14.0))).inflate(1.5);
 			for (Entity e : l.getEntities(player, box, ent -> ent instanceof LivingEntity && ent.isAlive() && !ent.isSpectator())) {

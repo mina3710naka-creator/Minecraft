@@ -116,7 +116,7 @@ public final class LuffySkills {
 		ServerLevel level = player.level();
 		level.playSound(null, player.getX(), player.getY(), player.getZ(),
 				SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 1.0F, 1.2F);
-		level.sendParticles(ParticleTypes.CLOUD, player.getX(), player.getY() + 1.0, player.getZ(), 40, 0.7, 0.8, 0.7, 0.12);
+		SkillVfx.spawn(level, ParticleTypes.CLOUD, player.getX(), player.getY() + 1.0, player.getZ(), 40, 0.7, 0.8, 0.7, 0.12);
 		player.sendSystemMessage(Component.literal("§c§l「ギア2（セカンド）！！」 §7(効果時間: 30秒)"));
 
 		// ギア2中は白い蒸気が出続ける
@@ -177,9 +177,9 @@ public final class LuffySkills {
 			Vec3 end = fixedOrigin[0].add(fixedDir[0].scale(currDist));
 
 			Vec3 mid = start.lerp(end, 0.5);
-			lvl.sendParticles(ParticleTypes.CLOUD, mid.x, mid.y, mid.z, gear2 ? 4 : 2, 0.1, 0.1, 0.1, 0.02);
+			SkillVfx.spawn(lvl, ParticleTypes.CLOUD, mid.x, mid.y, mid.z, gear2 ? 4 : 2, 0.1, 0.1, 0.1, 0.02);
 			if (gear2) {
-				lvl.sendParticles(ParticleTypes.FLAME, mid.x, mid.y, mid.z, 2, 0.1, 0.1, 0.1, 0.01);
+				SkillVfx.spawn(lvl, ParticleTypes.FLAME, mid.x, mid.y, mid.z, 2, 0.1, 0.1, 0.1, 0.01);
 			}
 
 			AABB searchBox = new AABB(start, end).inflate(0.85);
@@ -197,10 +197,10 @@ public final class LuffySkills {
 					Vec3 knock = fixedDir[0].scale(gear2 ? 2.1 : 1.6).add(0, 0.45, 0);
 					living.push(knock.x, knock.y, knock.z);
 
-					lvl.sendParticles(ParticleTypes.EXPLOSION,
+					SkillVfx.spawn(lvl, ParticleTypes.EXPLOSION,
 							living.getX(), living.getY() + living.getBbHeight() * 0.5, living.getZ(),
 							1, 0, 0, 0, 0);
-					lvl.sendParticles(ParticleTypes.CRIT,
+					SkillVfx.spawn(lvl, ParticleTypes.CRIT,
 							living.getX(), living.getY() + living.getBbHeight() * 0.5, living.getZ(),
 							12, 0.3, 0.3, 0.3, 0.2);
 					lvl.playSound(null, living.getX(), living.getY(), living.getZ(),
@@ -231,7 +231,7 @@ public final class LuffySkills {
 
 			for (double d = 1.0; d <= 10.0; d += 1.0) {
 				Vec3 p = origin.add(dir.scale(d));
-				lvl.sendParticles(ParticleTypes.CLOUD, p.x, p.y, p.z, 4, 0.3, 0.3, 0.3, 0.03);
+				SkillVfx.spawn(lvl, ParticleTypes.CLOUD, p.x, p.y, p.z, 4, 0.3, 0.3, 0.3, 0.03);
 			}
 			lvl.playSound(null, player.getX(), player.getY(), player.getZ(),
 					SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 0.9F, 1.1F);
@@ -257,7 +257,7 @@ public final class LuffySkills {
 		Vec3 dir = player.getLookAngle().normalize().scale(gear2 ? 2.8 : 2.1).add(0, 0.35, 0);
 		player.push(dir.x, dir.y, dir.z);
 		player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 60, 0, false, false));
-		level.sendParticles(ParticleTypes.CLOUD, player.getX(), player.getY() + 0.5, player.getZ(), 15, 0.3, 0.3, 0.3, 0.05);
+		SkillVfx.spawn(level, ParticleTypes.CLOUD, player.getX(), player.getY() + 0.5, player.getZ(), 15, 0.3, 0.3, 0.3, 0.05);
 	}
 
 	private static void executeBalloon(ServerPlayer player) {
@@ -271,6 +271,6 @@ public final class LuffySkills {
 			Vec3 away = target.position().subtract(player.position()).normalize().scale(1.8).add(0, 0.5, 0);
 			target.push(away.x, away.y, away.z);
 		}
-		level.sendParticles(ParticleTypes.CLOUD, player.getX(), player.getY() + 1.0, player.getZ(), 20, 0.8, 0.6, 0.8, 0.05);
+		SkillVfx.spawn(level, ParticleTypes.CLOUD, player.getX(), player.getY() + 1.0, player.getZ(), 20, 0.8, 0.6, 0.8, 0.05);
 	}
 }

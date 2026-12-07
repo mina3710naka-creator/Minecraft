@@ -92,9 +92,15 @@ public final class JujutsuSkills {
 		lvl.playSound(null, player.getX(), player.getY(), player.getZ(),
 				SoundEvents.END_PORTAL_SPAWN, SoundSource.PLAYERS, 0.9F, 1.3F);
 
-		lvl.sendParticles(ParticleTypes.PORTAL, player.getX(), player.getY() + 1.5, player.getZ(), 180, 6.0, 3.0, 6.0, 0.8);
-		lvl.sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY() + 2.0, player.getZ(), 80, 6.0, 3.0, 6.0, 0.05);
-		lvl.sendParticles(ParticleTypes.ENCHANT, player.getX(), player.getY() + 1.5, player.getZ(), 100, 6.0, 2.5, 6.0, 0.5);
+		// 球状の領域結界を展開
+		for (int i = 0; i < 36; i++) {
+			double a = i * (Math.PI * 2.0 / 36.0);
+			double x = player.getX() + Math.cos(a) * 8.0;
+			double z = player.getZ() + Math.sin(a) * 8.0;
+			SkillVfx.spawn(lvl, ParticleTypes.END_ROD, x, player.getY() + 1.5, z, 3, 0.2, 1.5, 0.2, 0.02);
+			SkillVfx.spawn(lvl, ParticleTypes.PORTAL, x, player.getY() + 2.0, z, 8, 0.5, 2.0, 0.5, 0.5);
+		}
+		SkillVfx.spawn(lvl, ParticleTypes.ENCHANT, player.getX(), player.getY() + 2.0, player.getZ(), 180, 7.0, 3.0, 7.0, 0.6);
 
 		AABB box = player.getBoundingBox().inflate(10.0);
 		for (Entity e : lvl.getEntities(player, box, ent -> ent instanceof LivingEntity && ent.isAlive() && !ent.isSpectator())) {
@@ -118,11 +124,11 @@ public final class JujutsuSkills {
 			Vec3 origin = player.getEyePosition().add(0, -0.2, 0);
 			for (double d = 1.0; d <= 24.0; d += 0.7) {
 				Vec3 p = origin.add(dir.scale(d));
-				lvl.sendParticles(ParticleTypes.PORTAL, p.x, p.y, p.z, 15, 0.9, 0.9, 0.9, 0.1);
-				lvl.sendParticles(ParticleTypes.WITCH, p.x, p.y, p.z, 12, 0.8, 0.8, 0.8, 0.04);
+				SkillVfx.spawn(lvl, ParticleTypes.PORTAL, p.x, p.y, p.z, 15, 0.9, 0.9, 0.9, 0.1);
+				SkillVfx.spawn(lvl, ParticleTypes.WITCH, p.x, p.y, p.z, 12, 0.8, 0.8, 0.8, 0.04);
 			}
 			Vec3 endPos = origin.add(dir.scale(24.0));
-			lvl.sendParticles(ParticleTypes.EXPLOSION_EMITTER, endPos.x, endPos.y, endPos.z, 1, 0, 0, 0, 0);
+			SkillVfx.spawn(lvl, ParticleTypes.EXPLOSION_EMITTER, endPos.x, endPos.y, endPos.z, 1, 0, 0, 0, 0);
 
 			AABB box = new AABB(origin, origin.add(dir.scale(24.0))).inflate(2.0);
 			for (Entity e : lvl.getEntities(player, box, ent -> ent instanceof LivingEntity && ent.isAlive() && !ent.isSpectator())) {
@@ -145,8 +151,9 @@ public final class JujutsuSkills {
 
 			lvl.playSound(null, hitPos.x, hitPos.y, hitPos.z,
 					SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 1.0F, 1.5F);
-			lvl.sendParticles(ParticleTypes.LARGE_SMOKE, hitPos.x, hitPos.y, hitPos.z, 15, 0.4, 0.4, 0.4, 0.05);
-			lvl.sendParticles(ParticleTypes.FLAME, hitPos.x, hitPos.y, hitPos.z, 15, 0.4, 0.4, 0.4, 0.1);
+			SkillVfx.spawn(lvl, ParticleTypes.LARGE_SMOKE, hitPos.x, hitPos.y, hitPos.z, 25, 0.6, 0.6, 0.6, 0.08);
+			SkillVfx.spawn(lvl, ParticleTypes.FLAME, hitPos.x, hitPos.y, hitPos.z, 25, 0.6, 0.6, 0.6, 0.15);
+			SkillVfx.spawn(lvl, ParticleTypes.SQUID_INK, hitPos.x, hitPos.y, hitPos.z, 20, 0.5, 0.5, 0.5, 0.1);
 
 			AABB box = new AABB(hitPos.x - 2.0, hitPos.y - 2.0, hitPos.z - 2.0,
 					hitPos.x + 2.0, hitPos.y + 2.0, hitPos.z + 2.0);
@@ -170,7 +177,7 @@ public final class JujutsuSkills {
 				SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 1.3F, 0.7F);
 		for (double d = 1.5; d <= 8.0; d += 1.5) {
 			Vec3 p = origin.add(dir.scale(d));
-			lvl.sendParticles(ParticleTypes.SWEEP_ATTACK, p.x, p.y, p.z, 2, 0.4, 0.4, 0.4, 0.0);
+			SkillVfx.spawn(lvl, ParticleTypes.SWEEP_ATTACK, p.x, p.y, p.z, 2, 0.4, 0.4, 0.4, 0.0);
 		}
 		AABB slashBox = new AABB(origin, origin.add(dir.scale(8.0))).inflate(1.5);
 		for (Entity e : lvl.getEntities(player, slashBox, ent -> ent instanceof LivingEntity && ent.isAlive() && !ent.isSpectator())) {
@@ -189,10 +196,15 @@ public final class JujutsuSkills {
 
 			Vec3 d2 = player.getLookAngle().normalize();
 			Vec3 o2 = player.getEyePosition().add(0, -0.2, 0);
-			for (double dist = 1.0; dist <= 18.0; dist += 1.0) {
+			for (double dist = 1.0; dist <= 18.0; dist += 0.7) {
 				Vec3 p = o2.add(d2.scale(dist));
-				l.sendParticles(ParticleTypes.FLAME, p.x, p.y, p.z, 8, 0.4, 0.4, 0.4, 0.03);
-				l.sendParticles(ParticleTypes.LAVA, p.x, p.y, p.z, 2, 0.2, 0.2, 0.2, 0.0);
+				SkillVfx.spawn(l, ParticleTypes.FLAME, p.x, p.y, p.z, 14, 0.5, 0.5, 0.5, 0.04);
+				SkillVfx.spawn(l, ParticleTypes.LAVA, p.x, p.y, p.z, 3, 0.25, 0.25, 0.25, 0.0);
+			}
+			Vec3 impact = o2.add(d2.scale(14.0));
+			for (double y = 0; y <= 7.0; y += 0.7) {
+				SkillVfx.spawn(l, ParticleTypes.FLAME, impact.x, impact.y + y, impact.z, 20, 1.2, 0.4, 1.2, 0.08);
+				SkillVfx.spawn(l, ParticleTypes.CAMPFIRE_COSY_SMOKE, impact.x, impact.y + y, impact.z, 5, 1.0, 0.3, 1.0, 0.03);
 			}
 			AABB fireBox = new AABB(o2, o2.add(d2.scale(18.0))).inflate(1.8);
 			for (Entity e : l.getEntities(player, fireBox, ent -> ent instanceof LivingEntity && ent.isAlive() && !ent.isSpectator())) {
