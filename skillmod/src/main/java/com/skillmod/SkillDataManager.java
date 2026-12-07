@@ -18,6 +18,7 @@ import net.minecraft.world.item.ItemStack;
 public final class SkillDataManager {
 
 	public static final class PlayerState {
+		public final java.util.Set<String> unlockedSkills = new java.util.HashSet<>();
 		public long cooldownEndTick = 0;
 		public long gearSecondEndTick = 0;
 	}
@@ -37,25 +38,14 @@ public final class SkillDataManager {
 	}
 
 	public static boolean tryUnlockSkill(ServerPlayer player, String skillId) {
-		ItemStack book = SkillBookData.findHeldBook(player);
-		if (book.isEmpty()) {
-			return false;
-		}
 		SkillDefinition skill = SkillRegistry.getSkill(skillId);
 		if (skill == null) {
 			return false;
 		}
-
-		List<String> unlocked = SkillBookData.getUnlocked(book);
-		if (unlocked.contains(skillId)) {
-			SkillBookData.save(book, unlocked, skillId);
+		PlayerState state = get(player.getUUID());
+		if (state.unlockedSkills.contains(skillId)) {
 			SkillNet.syncToPlayer(player);
 			return true;
-		}
-
-		if (unlocked.size() >= SkillBookData.MAX_SKILLS) {
-			player.sendSystemMessage(Component.literal("§cこの本には最大 " + SkillBookData.MAX_SKILLS + " つまでしか登録できません！"));
-			return false;
 		}
 
 		if (!player.isCreative()) {
@@ -66,12 +56,10 @@ public final class SkillDataManager {
 			consumeRequiredItems(player, skill);
 		}
 
-		unlocked.add(skillId);
-		SkillBookData.save(book, unlocked, skillId);
-
+		state.unlockedSkills.add(skillId);
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
 				SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.8F, 1.2F);
-		player.sendSystemMessage(Component.literal("§a技「" + skill.displayName() + "」を本に登録しました！（" + unlocked.size() + "/" + SkillBookData.MAX_SKILLS + "）"));
+		player.sendSystemMessage(Component.literal("§a技「" + skill.displayName() + "」を登録しました！（全本共通）"));
 		SkillNet.syncToPlayer(player);
 		return true;
 	}
@@ -81,22 +69,33 @@ public final class SkillDataManager {
 		if (book.isEmpty()) {
 			return false;
 		}
-		List<String> unlocked = SkillBookData.getUnlocked(book);
-		if (skillId == null || skillId.isEmpty()) {
-			SkillBookData.save(book, unlocked, "");
-			player.sendSystemMessage(Component.literal("§7技のセットを解除しました"));
-			SkillNet.syncToPlayer(player);
-			return true;
-		}
-		if (!unlocked.contains(skillId)) {
+		PlayerState state = get(player.getUUID());
+		if (!state.unlockedSkills.contains(skillId)) {
 			return false;
 		}
 		SkillDefinition skill = SkillRegistry.getSkill(skillId);
 		if (skill == null) {
 			return false;
 		}
-		SkillBookData.save(book, unlocked, skillId);
-		player.sendSystemMessage(Component.literal("§b技「" + skill.displayName() + "」をセットしました"));
+
+		List<String> equipped = SkillBookData.getUnlocked(book);
+		String selected = SkillBookData.getSelected(book);
+
+		if (equipped.contains(skillId)) {
+			// セット解除
+			equipped.remove(skillId);
+			String nextSelected = skillId.equals(selected) ? (equipped.isEmpty() ? "" : equipped.get(0)) : selected;
+			SkillBookData.save(book, equipped, nextSelected);
+			player.sendSystemMessage(Component.literal("§7技「" + skill.displayName() + "」をこの本から外しました（" + equipped.size() + "/" + SkillBookData.MAX_SKILLS + "）"));
+		} else {
+			if (equipped.size() >= SkillBookData.MAX_SKILLS) {
+				player.sendSystemMessage(Component.literal("§cこの本には最大 " + SkillBookData.MAX_SKILLS + " つまでしかセットできません！"));
+				return false;
+			}
+			equipped.add(skillId);
+			SkillBookData.save(book, equipped, skillId);
+			player.sendSystemMessage(Component.literal("§b技「" + skill.displayName() + "」をこの本にセットしました（" + equipped.size() + "/" + SkillBookData.MAX_SKILLS + "）"));
+		}
 		SkillNet.syncToPlayer(player);
 		return true;
 	}

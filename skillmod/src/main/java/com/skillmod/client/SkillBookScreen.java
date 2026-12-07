@@ -69,21 +69,21 @@ public class SkillBookScreen extends Screen {
 		for (int i = startIdx; i < endIdx; i++) {
 			SkillDefinition skill = skills.get(i);
 			boolean unlocked = ClientSkillState.isUnlocked(skill.id());
-			boolean selected = ClientSkillState.isSelected(skill.id());
+			boolean equipped = ClientSkillState.isEquipped(skill.id());
 
 			if (!unlocked) {
 				String btnText = isCreative ? "無料で登録 (クリエ)" : "材料を払って登録";
 				this.addRenderableWidget(Button.builder(Component.literal(btnText), btn -> {
 					ClientPlayNetworking.send(new SkillNet.UnlockSkillPayload(skill.id()));
 				}).bounds(left + 130, skillY + 58, 130, 20).build());
-			} else if (selected) {
+			} else if (equipped) {
 				this.addRenderableWidget(Button.builder(Component.literal("★ セット解除"), btn -> {
-					ClientPlayNetworking.send(new SkillNet.SelectSkillPayload(""));
-				}).bounds(left + 130, skillY + 58, 100, 20).build());
-			} else {
-				this.addRenderableWidget(Button.builder(Component.literal("セットする"), btn -> {
 					ClientPlayNetworking.send(new SkillNet.SelectSkillPayload(skill.id()));
 				}).bounds(left + 130, skillY + 58, 100, 20).build());
+			} else {
+				this.addRenderableWidget(Button.builder(Component.literal("この本にセット"), btn -> {
+					ClientPlayNetworking.send(new SkillNet.SelectSkillPayload(skill.id()));
+				}).bounds(left + 130, skillY + 58, 110, 20).build());
 			}
 			skillY += 90;
 		}
@@ -117,7 +117,7 @@ public class SkillBookScreen extends Screen {
 		g.fill(left + 124, top + 28, left + 125, top + panelH - 10, 0xFFBDBDBD);
 
 		g.text(this.font, "§l技の書 - キャラクタースキル", left + 12, top + 10, 0xFF3E2723, false);
-		g.text(this.font, "§8登録数: " + ClientSkillState.UNLOCKED_SKILLS.size() + " / 6", left + panelW - 95, top + 10, 0xFF5D4037, false);
+		g.text(this.font, "§8セット: " + ClientSkillState.EQUIPPED_SKILLS.size() + " / 6", left + panelW - 85, top + 10, 0xFF5D4037, false);
 
 		List<SkillDefinition> skills = SkillRegistry.getSkillsForCharacter(selectedCharId);
 		int startIdx = skillPage * SKILLS_PER_PAGE;

@@ -7,10 +7,12 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 
 /**
- * 繧ｯ繝ｩ繧､繧｢繝ｳ繝亥・縺ｧ蜷梧悄縺輔ｌ縺滓橿縺ｮ隗｣謾ｾ迥ｶ諷九・驕ｸ謚樒憾諷九ｒ菫晄戟縺吶ｋ縲・ */
+ * クライアント側で同期された技の登録状態（全本共通）・セット状態（本ごと）を保持する。
+ */
 public final class ClientSkillState {
 
 	public static final Set<String> UNLOCKED_SKILLS = new HashSet<>();
+	public static final Set<String> EQUIPPED_SKILLS = new HashSet<>();
 	public static String SELECTED_SKILL = "";
 
 	public static void updateFromTag(CompoundTag tag) {
@@ -21,11 +23,22 @@ public final class ClientSkillState {
 				UNLOCKED_SKILLS.add(list.getStringOr(i, ""));
 			}
 		}
+		EQUIPPED_SKILLS.clear();
+		if (tag.contains("equipped")) {
+			ListTag list = tag.getListOrEmpty("equipped");
+			for (int i = 0; i < list.size(); i++) {
+				EQUIPPED_SKILLS.add(list.getStringOr(i, ""));
+			}
+		}
 		SELECTED_SKILL = tag.getStringOr("selected", "");
 	}
 
 	public static boolean isUnlocked(String skillId) {
 		return UNLOCKED_SKILLS.contains(skillId);
+	}
+
+	public static boolean isEquipped(String skillId) {
+		return EQUIPPED_SKILLS.contains(skillId);
 	}
 
 	public static boolean isSelected(String skillId) {

@@ -83,12 +83,20 @@ public final class SkillBookData {
 
 	public static CompoundTag toSyncTag(ServerPlayer player) {
 		ItemStack book = findHeldBook(player);
+		var state = SkillDataManager.get(player.getUUID());
 		CompoundTag tag = new CompoundTag();
-		ListTag list = new ListTag();
-		for (String id : getUnlocked(book)) {
-			list.add(StringTag.valueOf(id));
+
+		ListTag unlockedList = new ListTag();
+		for (String id : state.unlockedSkills) {
+			unlockedList.add(StringTag.valueOf(id));
 		}
-		tag.put("unlocked", list);
+		tag.put("unlocked", unlockedList);
+
+		ListTag equippedList = new ListTag();
+		for (String id : getUnlocked(book)) {
+			equippedList.add(StringTag.valueOf(id));
+		}
+		tag.put("equipped", equippedList);
 		tag.putString("selected", getSelected(book));
 		return tag;
 	}
