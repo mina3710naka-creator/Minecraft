@@ -1,3 +1,7 @@
 {
-  "item.skillmod.skill_book": "Skill Book"
+  "item.skillmod.skill_book": "Skill Book (All)",
+  "item.skillmod.onepiece_book": "One Piece Skill Book",
+  "item.skillmod.dragonball_book": "Dragon Ball Skill Book",
+  "item.skillmod.kimetsu_book": "Demon Slayer Skill Book",
+  "item.skillmod.jujutsu_book": "Jujutsu Kaisen Skill Book"
 }

@@ -21,12 +21,24 @@ import net.minecraft.world.item.ItemStack;
  */
 public class SkillBookScreen extends Screen {
 
-	private String selectedCharId = SkillCharacter.LUFFY.id();
+	private final String animeFilter;
+	private String selectedCharId;
 	private int skillPage = 0;
 	private static final int SKILLS_PER_PAGE = 2;
 
-	public SkillBookScreen() {
+	public SkillBookScreen(String animeFilter) {
 		super(Component.literal("技の書"));
+		this.animeFilter = animeFilter == null ? "" : animeFilter;
+		this.selectedCharId = findFirstCharId();
+	}
+
+	private String findFirstCharId() {
+		for (SkillCharacter ch : SkillRegistry.getCharacters()) {
+			if (animeFilter.isEmpty() || ch.anime().equals(animeFilter)) {
+				return ch.id();
+			}
+		}
+		return SkillCharacter.LUFFY.id();
 	}
 
 	@Override
@@ -47,6 +59,9 @@ public class SkillBookScreen extends Screen {
 
 		int charY = top + 30;
 		for (SkillCharacter ch : SkillRegistry.getCharacters()) {
+			if (!animeFilter.isEmpty() && !ch.anime().equals(animeFilter)) {
+				continue;
+			}
 			boolean active = ch.id().equals(selectedCharId);
 			String label = (active ? "▶ " : "") + ch.displayName();
 			this.addRenderableWidget(Button.builder(Component.literal(label), btn -> {

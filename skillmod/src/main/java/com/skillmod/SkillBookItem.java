@@ -1,8 +1,5 @@
 package com.skillmod;
 
-import com.skillmod.SkillNet;
-import com.skillmod.SkillDataManager;
-
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -11,17 +8,27 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 
 /**
- * 繧ｭ繝｣繝ｩ縺ｮ謚繧堤匳骭ｲ繝ｻ驕ｸ謚槭・逋ｺ蜍輔〒縺阪ｋ縲梧橿縺ｮ譖ｸ縲阪・ * 騾壼ｸｸ蜿ｳ繧ｯ繝ｪ繝・け・夐∈謚樔ｸｭ縺ｮ謚繧堤匱蜍包ｼ域悴驕ｸ謚槭↑繧画悽繧帝幕縺擾ｼ・ * Shift + 蜿ｳ繧ｯ繝ｪ繝・け・壽悽繧帝幕縺・ */
+ * キャラの技を登録・セット・発動できる「技の書」。
+ * 左クリック：選択中の技を発動
+ * 右クリック：技メニューを開く
+ */
 public class SkillBookItem extends Item {
 
-	public SkillBookItem(Properties properties) {
+	private final String animeFilter;
+
+	public SkillBookItem(Properties properties, String animeFilter) {
 		super(properties);
+		this.animeFilter = animeFilter;
+	}
+
+	public String getAnimeFilter() {
+		return animeFilter;
 	}
 
 	@Override
 	public InteractionResult use(Level level, Player player, InteractionHand hand) {
 		if (!level.isClientSide() && player instanceof ServerPlayer serverPlayer) {
-			SkillNet.sendOpenBook(serverPlayer);
+			SkillNet.sendOpenBook(serverPlayer, animeFilter == null ? "" : animeFilter);
 		}
 		return InteractionResult.SUCCESS;
 	}

@@ -9,6 +9,7 @@ import com.skillmod.DemonSlayerSkills;
 import com.skillmod.GokuSkills;
 import com.skillmod.JujutsuSkills;
 import com.skillmod.LuffySkills;
+import com.skillmod.OnePieceExtrasSkills;
 
 /**
  * 繧ｯ繝ｩ繧､繧｢繝ｳ繝亥・縺ｧ蜷・・繝ｬ繧､繝､繝ｼ縺ｮ謚繝｢繝ｼ繧ｷ繝ｧ繝ｳ蜀咲函迥ｶ諷九ｒ邂｡逅・☆繧九・ */
@@ -35,6 +36,12 @@ public final class SkillMotionManager {
 		MOTIONS.put(LuffySkills.GOMU_BALLOON_ID, ExtraSkillMotions.BALLOON);
 		MOTIONS.put(LuffySkills.GEAR_SECOND_ID, new GearSecondMotion());
 		MOTIONS.put(LuffySkills.JET_PISTOL_MOTION_ID, new JetPistolMotion());
+
+		MOTIONS.put(OnePieceExtrasSkills.ONI_GIRI_ID, ExtraSkillMotions.ONI_GIRI);
+		MOTIONS.put(OnePieceExtrasSkills.SANZEN_SEKAI_ID, ExtraSkillMotions.SANZEN_SEKAI);
+		MOTIONS.put(OnePieceExtrasSkills.SHISHI_SONSON_ID, ExtraSkillMotions.SHISHI_SONSON);
+		MOTIONS.put(OnePieceExtrasSkills.DIABLE_JAMBE_ID, ExtraSkillMotions.DIABLE_JAMBE);
+		MOTIONS.put(OnePieceExtrasSkills.CONCASSE_ID, ExtraSkillMotions.CONCASSE);
 
 		MOTIONS.put(GokuSkills.KAMEHAMEHA_ID, new KamehamehaMotion());
 

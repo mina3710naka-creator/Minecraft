@@ -21,6 +21,7 @@ public final class SkillDataManager {
 		public final java.util.Set<String> unlockedSkills = new java.util.HashSet<>();
 		public long cooldownEndTick = 0;
 		public long gearSecondEndTick = 0;
+		public long diableJambeEndTick = 0;
 	}
 
 	private static final Map<UUID, PlayerState> STATES = new HashMap<>();
@@ -35,6 +36,14 @@ public final class SkillDataManager {
 
 	public static void activateGearSecond(ServerPlayer player, int durationTicks) {
 		get(player.getUUID()).gearSecondEndTick = player.level().getGameTime() + durationTicks;
+	}
+
+	public static boolean isDiableJambe(ServerPlayer player) {
+		return player.level().getGameTime() < get(player.getUUID()).diableJambeEndTick;
+	}
+
+	public static void activateDiableJambe(ServerPlayer player, int durationTicks) {
+		get(player.getUUID()).diableJambeEndTick = player.level().getGameTime() + durationTicks;
 	}
 
 	public static boolean tryUnlockSkill(ServerPlayer player, String skillId) {

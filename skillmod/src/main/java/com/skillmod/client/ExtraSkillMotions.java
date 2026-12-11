@@ -186,4 +186,67 @@ public final class ExtraSkillMotions {
 			model.rightArm.yRot = -0.6F * t;
 		}
 	};
+
+	/** ゾロ・鬼斬り: 両腕を胸の前で交差させて構え、左右に振り抜く */
+	public static final SkillMotion ONI_GIRI = (model, state, elapsed, total) -> {
+		if (elapsed < 5.0F) {
+			float t = elapsed / 5.0F;
+			model.rightArm.xRot = -1.2F * t;
+			model.rightArm.yRot = 0.9F * t;
+			model.leftArm.xRot = -1.2F * t;
+			model.leftArm.yRot = -0.9F * t;
+		} else {
+			float remain = 1.0F - Mth.clamp((elapsed - 5.0F) / 15.0F, 0.0F, 1.0F);
+			model.body.xRot = 0.35F * remain;
+			model.rightArm.xRot = -0.8F * remain;
+			model.rightArm.zRot = 1.1F * remain;
+			model.leftArm.xRot = -0.8F * remain;
+			model.leftArm.zRot = -1.1F * remain;
+		}
+	};
+
+	/** ゾロ・三千世界: 両腕を大きく回転させながら突進斬り */
+	public static final SkillMotion SANZEN_SEKAI = (model, state, elapsed, total) -> {
+		float spin = elapsed * 0.85F;
+		model.body.xRot = 0.3F;
+		model.rightArm.xRot = -1.4F + (float) Math.sin(spin) * 0.8F;
+		model.rightArm.zRot = 0.7F;
+		model.leftArm.xRot = -1.4F - (float) Math.sin(spin) * 0.8F;
+		model.leftArm.zRot = -0.7F;
+	};
+
+	/** ゾロ・獅子歌歌: 居合の構えから一閃 */
+	public static final SkillMotion SHISHI_SONSON = (model, state, elapsed, total) -> {
+		if (elapsed < 6.0F) {
+			model.body.xRot = 0.5F;
+			model.rightArm.xRot = 0.5F;
+			model.leftArm.xRot = -0.7F;
+		} else {
+			float remain = 1.0F - Mth.clamp((elapsed - 6.0F) / 12.0F, 0.0F, 1.0F);
+			model.body.xRot = 0.3F * remain;
+			model.rightArm.xRot = -1.5F * remain;
+			model.rightArm.yRot = 0.8F * remain;
+		}
+	};
+
+	/** サンジ・悪魔風脚: 片足を上げて回転する構え */
+	public static final SkillMotion DIABLE_JAMBE = (model, state, elapsed, total) -> {
+		float t = elapsed < 9.0F ? Mth.clamp(elapsed / 4.0F, 0.0F, 1.0F) : 1.0F - Mth.clamp((elapsed - 9.0F) / 9.0F, 0.0F, 1.0F);
+		model.rightLeg.xRot = -1.1F * t;
+		model.rightLeg.zRot = 0.4F * t;
+		model.rightArm.zRot = 0.6F * t;
+		model.leftArm.zRot = -0.6F * t;
+	};
+
+	/** サンジ・粗砕: 跳び上がって踵落とし */
+	public static final SkillMotion CONCASSE = (model, state, elapsed, total) -> {
+		if (elapsed < 9.0F) {
+			model.body.xRot = -0.4F;
+			model.rightLeg.xRot = -1.8F;
+		} else {
+			float remain = 1.0F - Mth.clamp((elapsed - 9.0F) / 13.0F, 0.0F, 1.0F);
+			model.body.xRot = 0.5F * remain;
+			model.rightLeg.xRot = -1.2F * remain;
+		}
+	};
 }

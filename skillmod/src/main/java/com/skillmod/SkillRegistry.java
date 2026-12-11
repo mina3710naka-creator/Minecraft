@@ -17,6 +17,8 @@ public final class SkillRegistry {
 
 	public static void init() {
 		registerCharacter(SkillCharacter.LUFFY);
+		registerCharacter(SkillCharacter.ZORO);
+		registerCharacter(SkillCharacter.SANJI);
 		registerCharacter(SkillCharacter.GOKU);
 		registerCharacter(SkillCharacter.TANJIRO);
 		registerCharacter(SkillCharacter.ZENITSU);
@@ -29,6 +31,12 @@ public final class SkillRegistry {
 		registerSkill(LuffySkills.GOMU_GOMU_NO_ROCKET);
 		registerSkill(LuffySkills.GOMU_GOMU_NO_BALLOON);
 		registerSkill(LuffySkills.GEAR_SECOND);
+
+		registerSkill(OnePieceExtrasSkills.ONI_GIRI);
+		registerSkill(OnePieceExtrasSkills.SANZEN_SEKAI);
+		registerSkill(OnePieceExtrasSkills.SHISHI_SONSON);
+		registerSkill(OnePieceExtrasSkills.DIABLE_JAMBE);
+		registerSkill(OnePieceExtrasSkills.CONCASSE);
 
 		registerSkill(GokuSkills.KAMEHAMEHA);
 

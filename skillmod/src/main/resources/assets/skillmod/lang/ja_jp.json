@@ -1,3 +1,7 @@
 {
-  "item.skillmod.skill_book": "技の書"
+  "item.skillmod.skill_book": "技の書（全アニメ）",
+  "item.skillmod.onepiece_book": "ワンピースの技の書",
+  "item.skillmod.dragonball_book": "ドラゴンボールの技の書",
+  "item.skillmod.kimetsu_book": "鬼滅の刃の技の書",
+  "item.skillmod.jujutsu_book": "呪術廻戦の技の書"
 }

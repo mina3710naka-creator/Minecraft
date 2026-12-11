@@ -42,7 +42,7 @@ public class SkillModClient implements ClientModInitializer {
 		});
 
 		ClientPlayNetworking.registerGlobalReceiver(SkillNet.OpenBookPayload.TYPE, (payload, ctx) -> {
-			ctx.client().execute(() -> Minecraft.getInstance().setScreenAndShow(new SkillBookScreen()));
+			ctx.client().execute(() -> Minecraft.getInstance().setScreenAndShow(new SkillBookScreen(payload.animeFilter())));
 		});
 
 		ClientPlayNetworking.registerGlobalReceiver(SkillNet.MotionPayload.TYPE, (payload, ctx) -> {
