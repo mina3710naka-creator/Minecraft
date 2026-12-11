@@ -15,20 +15,20 @@ import net.minecraft.world.level.Level;
 public class SkillBookItem extends Item {
 
 	private final String animeFilter;
+	private final String characterFilter;
 
-	public SkillBookItem(Properties properties, String animeFilter) {
+	public SkillBookItem(Properties properties, String animeFilter, String characterFilter) {
 		super(properties);
 		this.animeFilter = animeFilter;
-	}
-
-	public String getAnimeFilter() {
-		return animeFilter;
+		this.characterFilter = characterFilter;
 	}
 
 	@Override
 	public InteractionResult use(Level level, Player player, InteractionHand hand) {
 		if (!level.isClientSide() && player instanceof ServerPlayer serverPlayer) {
-			SkillNet.sendOpenBook(serverPlayer, animeFilter == null ? "" : animeFilter);
+			SkillNet.sendOpenBook(serverPlayer,
+					animeFilter == null ? "" : animeFilter,
+					characterFilter == null ? "" : characterFilter);
 		}
 		return InteractionResult.SUCCESS;
 	}

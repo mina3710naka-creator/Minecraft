@@ -126,18 +126,26 @@ public final class ExtraSkillMotions {
 		}
 	};
 
-	/** 雷の呼吸・霹靂一閃: 深い抜刀の構えから高速突進 */
+	/** 雷の呼吸・霹靂一閃: 深い居合の構えから雷速の抜刀突進 */
 	public static final SkillMotion HEKIREKI_ISSEN = (model, state, elapsed, total) -> {
 		if (elapsed < 5.0F) {
-			model.body.xRot = 0.55F;
-			model.rightArm.xRot = 0.6F;
-			model.leftArm.xRot = 0.4F;
-			model.rightLeg.xRot = -0.6F;
-			model.leftLeg.xRot = 0.6F;
+			// 低い居合の構え（左手で鞘、右手で柄）
+			model.body.xRot = 0.65F;
+			model.body.yRot = -0.35F;
+			model.head.xRot = -0.35F;
+			model.rightArm.xRot = 0.45F;
+			model.rightArm.yRot = -0.45F;
+			model.leftArm.xRot = -0.35F;
+			model.leftArm.yRot = 0.65F;
+			model.rightLeg.xRot = -0.7F;
+			model.leftLeg.xRot = 0.7F;
 		} else {
 			float remain = 1.0F - Mth.clamp((elapsed - 5.0F) / 11.0F, 0.0F, 1.0F);
-			model.body.xRot = 0.6F * remain;
-			model.rightArm.xRot = -1.5F * remain;
+			model.body.xRot = 0.7F * remain;
+			model.body.yRot = 0.5F * remain;
+			model.rightArm.xRot = -1.6F * remain;
+			model.rightArm.yRot = 0.9F * remain;
+			model.leftArm.xRot = 0.6F * remain;
 		}
 	};
 
@@ -229,24 +237,31 @@ public final class ExtraSkillMotions {
 		}
 	};
 
-	/** サンジ・悪魔風脚: 片足を上げて回転する構え */
+	/** サンジ・悪魔風脚: 片足立ちで高速回転する構え */
 	public static final SkillMotion DIABLE_JAMBE = (model, state, elapsed, total) -> {
-		float t = elapsed < 9.0F ? Mth.clamp(elapsed / 4.0F, 0.0F, 1.0F) : 1.0F - Mth.clamp((elapsed - 9.0F) / 9.0F, 0.0F, 1.0F);
-		model.rightLeg.xRot = -1.1F * t;
-		model.rightLeg.zRot = 0.4F * t;
-		model.rightArm.zRot = 0.6F * t;
-		model.leftArm.zRot = -0.6F * t;
+		float t = elapsed < 12.0F ? Mth.clamp(elapsed / 3.0F, 0.0F, 1.0F) : 1.0F - Mth.clamp((elapsed - 12.0F) / 6.0F, 0.0F, 1.0F);
+		float spin = elapsed * 1.4F * t;
+		model.body.yRot = spin;
+		model.head.yRot = spin;
+		model.rightLeg.xRot = -1.15F * t;
+		model.rightLeg.zRot = 0.45F * t;
+		model.rightArm.zRot = 0.85F * t;
+		model.leftArm.zRot = -0.85F * t;
 	};
 
-	/** サンジ・粗砕: 跳び上がって踵落とし */
+	/** サンジ・粗砕: 跳び上がって空中前転しながら踵落とし */
 	public static final SkillMotion CONCASSE = (model, state, elapsed, total) -> {
 		if (elapsed < 9.0F) {
-			model.body.xRot = -0.4F;
+			float flip = (elapsed / 9.0F) * (float) (Math.PI * 2.0);
+			model.body.xRot = flip;
 			model.rightLeg.xRot = -1.8F;
+			model.leftLeg.xRot = 0.5F;
 		} else {
 			float remain = 1.0F - Mth.clamp((elapsed - 9.0F) / 13.0F, 0.0F, 1.0F);
-			model.body.xRot = 0.5F * remain;
-			model.rightLeg.xRot = -1.2F * remain;
+			model.body.xRot = 0.6F * remain;
+			model.rightLeg.xRot = -1.4F * remain;
+			model.rightArm.xRot = 0.7F * remain;
+			model.leftArm.xRot = 0.7F * remain;
 		}
 	};
 }

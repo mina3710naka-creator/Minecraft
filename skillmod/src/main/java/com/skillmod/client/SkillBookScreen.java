@@ -22,17 +22,22 @@ import net.minecraft.world.item.ItemStack;
 public class SkillBookScreen extends Screen {
 
 	private final String animeFilter;
+	private final String characterFilter;
 	private String selectedCharId;
 	private int skillPage = 0;
 	private static final int SKILLS_PER_PAGE = 2;
 
-	public SkillBookScreen(String animeFilter) {
+	public SkillBookScreen(String animeFilter, String characterFilter) {
 		super(Component.literal("技の書"));
 		this.animeFilter = animeFilter == null ? "" : animeFilter;
+		this.characterFilter = characterFilter == null ? "" : characterFilter;
 		this.selectedCharId = findFirstCharId();
 	}
 
 	private String findFirstCharId() {
+		if (!characterFilter.isEmpty()) {
+			return characterFilter;
+		}
 		for (SkillCharacter ch : SkillRegistry.getCharacters()) {
 			if (animeFilter.isEmpty() || ch.anime().equals(animeFilter)) {
 				return ch.id();
@@ -59,6 +64,9 @@ public class SkillBookScreen extends Screen {
 
 		int charY = top + 30;
 		for (SkillCharacter ch : SkillRegistry.getCharacters()) {
+			if (!characterFilter.isEmpty() && !ch.id().equals(characterFilter)) {
+				continue;
+			}
 			if (!animeFilter.isEmpty() && !ch.anime().equals(animeFilter)) {
 				continue;
 			}

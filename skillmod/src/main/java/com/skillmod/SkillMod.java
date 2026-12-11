@@ -17,6 +17,7 @@ public class SkillMod implements ModInitializer {
 	public void onInitialize() {
 		SkillRegistry.init();
 		ModItems.init();
+		ModParticles.init();
 		SkillNet.registerServer();
 
 		ServerTickEvents.END_SERVER_TICK.register(server -> SkillTickScheduler.tick());

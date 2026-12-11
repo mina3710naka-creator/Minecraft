@@ -38,10 +38,12 @@ public final class SkillNet {
 	}
 
 	/** S2C: 譛ｬ縺ｮGUI繧帝幕縺・*/
-	public record OpenBookPayload(String animeFilter) implements CustomPacketPayload {
+	public record OpenBookPayload(String animeFilter, String characterFilter) implements CustomPacketPayload {
 		public static final Type<OpenBookPayload> TYPE = new Type<>(id("open_book"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, OpenBookPayload> CODEC = StreamCodec.composite(
-				ByteBufCodecs.STRING_UTF8, OpenBookPayload::animeFilter, OpenBookPayload::new);
+				ByteBufCodecs.STRING_UTF8, OpenBookPayload::animeFilter,
+				ByteBufCodecs.STRING_UTF8, OpenBookPayload::characterFilter,
+				OpenBookPayload::new);
 
 		@Override
 		public Type<? extends CustomPacketPayload> type() {
@@ -152,9 +154,11 @@ public final class SkillNet {
 		ServerPlayNetworking.send(player, new SyncPayload(SkillBookData.toSyncTag(player)));
 	}
 
-	public static void sendOpenBook(ServerPlayer player, String animeFilter) {
+	public static void sendOpenBook(ServerPlayer player, String animeFilter, String characterFilter) {
 		syncToPlayer(player);
-		ServerPlayNetworking.send(player, new OpenBookPayload(animeFilter == null ? "" : animeFilter));
+		ServerPlayNetworking.send(player, new OpenBookPayload(
+				animeFilter == null ? "" : animeFilter,
+				characterFilter == null ? "" : characterFilter));
 	}
 
 	public static void broadcastMotion(ServerPlayer source, String skillId, int durationTicks) {

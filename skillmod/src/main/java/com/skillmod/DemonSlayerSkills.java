@@ -104,7 +104,8 @@ public final class DemonSlayerSkills {
 				double x = player.getX() + Math.cos(a) * r;
 				double z = player.getZ() + Math.sin(a) * r;
 				double y = player.getY() + 1.0 + Math.sin(a * 2.0) * 0.6;
-				SkillVfx.spawn(l, ParticleTypes.FLAME, x, y, z, 18, 0.3, 0.3, 0.3, 0.05);
+				SkillVfx.spawn(l, ModParticles.HINOKAMI_SLASH, x, y, z, 6, 0.25, 0.25, 0.25, 0.03);
+				SkillVfx.spawn(l, ParticleTypes.FLAME, x, y, z, 12, 0.3, 0.3, 0.3, 0.05);
 				SkillVfx.spawn(l, ParticleTypes.LAVA, x, y, z, 3, 0.15, 0.15, 0.15, 0.0);
 				SkillVfx.spawn(l, ParticleTypes.CAMPFIRE_COSY_SMOKE, x, y, z, 2, 0.1, 0.1, 0.1, 0.01);
 				if (k == 1) {
@@ -150,7 +151,8 @@ public final class DemonSlayerSkills {
 					double wave = Math.sin(d * 1.5 + hit[0] * 2.0) * 1.2;
 					Vec3 side = new Vec3(-dir.z, 0, dir.x).normalize().scale(wave);
 					Vec3 p = player.position().add(0, 1.0 + Math.cos(d) * 0.4, 0).add(dir.scale(d)).add(side);
-					SkillVfx.spawn(lvl, ParticleTypes.SPLASH, p.x, p.y, p.z, 12, 0.3, 0.3, 0.3, 0.1);
+					SkillVfx.spawn(lvl, ModParticles.WATER_SLASH, p.x, p.y, p.z, 5, 0.25, 0.25, 0.25, 0.04);
+					SkillVfx.spawn(lvl, ParticleTypes.SPLASH, p.x, p.y, p.z, 10, 0.3, 0.3, 0.3, 0.1);
 					SkillVfx.spawn(lvl, ParticleTypes.BUBBLE_POP, p.x, p.y, p.z, 5, 0.2, 0.2, 0.2, 0.05);
 					SkillVfx.spawn(lvl, ParticleTypes.SOUL_FIRE_FLAME, p.x, p.y, p.z, 3, 0.15, 0.15, 0.15, 0.02);
 				}
@@ -211,7 +213,8 @@ public final class DemonSlayerSkills {
 				double zigzag = (d % 2.0 < 1.0 ? 0.6 : -0.6);
 				Vec3 side = new Vec3(-dir.z, 0, dir.x).normalize().scale(zigzag);
 				Vec3 p = start.add(dir.scale(d)).add(side);
-				SkillVfx.spawn(l, ParticleTypes.ELECTRIC_SPARK, p.x, p.y, p.z, 14, 0.3, 0.3, 0.3, 0.1);
+				SkillVfx.spawn(l, ModParticles.THUNDER_SPARK, p.x, p.y, p.z, 6, 0.25, 0.25, 0.25, 0.05);
+				SkillVfx.spawn(l, ParticleTypes.ELECTRIC_SPARK, p.x, p.y, p.z, 10, 0.3, 0.3, 0.3, 0.1);
 				SkillVfx.spawn(l, ParticleTypes.END_ROD, p.x, p.y, p.z, 3, 0.15, 0.15, 0.15, 0.03);
 			}
 			AABB box = new AABB(start, start.add(dir.scale(14.0))).inflate(1.5);

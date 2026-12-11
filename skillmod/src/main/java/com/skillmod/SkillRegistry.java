@@ -49,6 +49,8 @@ public final class SkillRegistry {
 		registerSkill(JujutsuSkills.MURASAKI);
 		registerSkill(JujutsuSkills.KOKUSEN);
 		registerSkill(JujutsuSkills.HACHI_FUGA);
+
+		ExtraCharacterSkills.registerAll();
 	}
 
 	public static void registerCharacter(SkillCharacter character) {

@@ -124,7 +124,8 @@ public final class JujutsuSkills {
 			Vec3 origin = player.getEyePosition().add(0, -0.2, 0);
 			for (double d = 1.0; d <= 24.0; d += 0.7) {
 				Vec3 p = origin.add(dir.scale(d));
-				SkillVfx.spawn(lvl, ParticleTypes.PORTAL, p.x, p.y, p.z, 15, 0.9, 0.9, 0.9, 0.1);
+				SkillVfx.spawn(lvl, ModParticles.MURASAKI_ORB, p.x, p.y, p.z, 6, 0.6, 0.6, 0.6, 0.04);
+				SkillVfx.spawn(lvl, ParticleTypes.PORTAL, p.x, p.y, p.z, 12, 0.9, 0.9, 0.9, 0.1);
 				SkillVfx.spawn(lvl, ParticleTypes.WITCH, p.x, p.y, p.z, 12, 0.8, 0.8, 0.8, 0.04);
 			}
 			Vec3 endPos = origin.add(dir.scale(24.0));
@@ -151,7 +152,8 @@ public final class JujutsuSkills {
 
 			lvl.playSound(null, hitPos.x, hitPos.y, hitPos.z,
 					SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 1.0F, 1.5F);
-			SkillVfx.spawn(lvl, ParticleTypes.LARGE_SMOKE, hitPos.x, hitPos.y, hitPos.z, 25, 0.6, 0.6, 0.6, 0.08);
+			SkillVfx.spawn(lvl, ModParticles.BLACK_FLASH, hitPos.x, hitPos.y, hitPos.z, 18, 0.6, 0.6, 0.6, 0.12);
+			SkillVfx.spawn(lvl, ParticleTypes.LARGE_SMOKE, hitPos.x, hitPos.y, hitPos.z, 15, 0.6, 0.6, 0.6, 0.08);
 			SkillVfx.spawn(lvl, ParticleTypes.FLAME, hitPos.x, hitPos.y, hitPos.z, 25, 0.6, 0.6, 0.6, 0.15);
 			SkillVfx.spawn(lvl, ParticleTypes.SQUID_INK, hitPos.x, hitPos.y, hitPos.z, 20, 0.5, 0.5, 0.5, 0.1);
 

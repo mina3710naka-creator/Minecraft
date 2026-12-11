@@ -3,5 +3,14 @@
   "item.skillmod.onepiece_book": "ワンピースの技の書",
   "item.skillmod.dragonball_book": "ドラゴンボールの技の書",
   "item.skillmod.kimetsu_book": "鬼滅の刃の技の書",
-  "item.skillmod.jujutsu_book": "呪術廻戦の技の書"
+  "item.skillmod.jujutsu_book": "呪術廻戦の技の書",
+  "item.skillmod.luffy_book": "ルフィの技の書",
+  "item.skillmod.zoro_book": "ゾロの技の書",
+  "item.skillmod.sanji_book": "サンジの技の書",
+  "item.skillmod.goku_book": "孫悟空の技の書",
+  "item.skillmod.tanjiro_book": "炭治郎の技の書",
+  "item.skillmod.zenitsu_book": "善逸の技の書",
+  "item.skillmod.gojo_book": "五条悟の技の書",
+  "item.skillmod.itadori_book": "虎杖悠仁の技の書",
+  "item.skillmod.sukuna_book": "両面宿儺の技の書"
 }
