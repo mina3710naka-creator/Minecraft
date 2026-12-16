@@ -12,5 +12,9 @@
   "item.skillmod.zenitsu_book": "善逸の技の書",
   "item.skillmod.gojo_book": "五条悟の技の書",
   "item.skillmod.itadori_book": "虎杖悠仁の技の書",
-  "item.skillmod.sukuna_book": "両面宿儺の技の書"
+  "item.skillmod.sukuna_book": "両面宿儺の技の書",
+  "item.skillmod.nichirin_tanjiro": "日輪刀（炭治郎）",
+  "item.skillmod.nichirin_zenitsu": "日輪刀（善逸）",
+  "item.skillmod.zoro_wado": "和道一文字（ゾロ）",
+  "item.skillmod.zoro_enma": "閻魔（ゾロ）"
 }

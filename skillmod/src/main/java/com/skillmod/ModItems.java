@@ -34,6 +34,18 @@ public final class ModItems {
 	public static final Item ITADORI_BOOK = registerBook("itadori_book", null, SkillCharacter.ITADORI.id());
 	public static final Item SUKUNA_BOOK = registerBook("sukuna_book", null, SkillCharacter.SUKUNA.id());
 
+	public static final Item NICHIRIN_TANJIRO = registerSimple("nichirin_tanjiro");
+	public static final Item NICHIRIN_ZENITSU = registerSimple("nichirin_zenitsu");
+	public static final Item ZORO_WADO = registerSimple("zoro_wado");
+	public static final Item ZORO_ENMA = registerSimple("zoro_enma");
+
+	private static Item registerSimple(String name) {
+		Identifier id = Identifier.fromNamespaceAndPath(SkillMod.MOD_ID, name);
+		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, id);
+		return Registry.register(BuiltInRegistries.ITEM, key,
+				new Item(new Item.Properties().setId(key).stacksTo(1).rarity(Rarity.EPIC)));
+	}
+
 	private static Item registerBook(String name, String animeFilter, String characterFilter) {
 		Identifier id = Identifier.fromNamespaceAndPath(SkillMod.MOD_ID, name);
 		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, id);
@@ -66,6 +78,10 @@ public final class ModItems {
 					output.accept(GOJO_BOOK);
 					output.accept(ITADORI_BOOK);
 					output.accept(SUKUNA_BOOK);
+					output.accept(NICHIRIN_TANJIRO);
+					output.accept(NICHIRIN_ZENITSU);
+					output.accept(ZORO_WADO);
+					output.accept(ZORO_ENMA);
 				})
 				.build());
 	}
