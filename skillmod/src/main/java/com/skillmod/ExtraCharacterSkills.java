@@ -189,15 +189,21 @@ public final class ExtraCharacterSkills {
 		lvl.playSound(null, player.getX(), player.getY(), player.getZ(), sound, SoundSource.PLAYERS, 1.2F, 1.0F);
 		Vec3 dir = player.getLookAngle().normalize();
 		Vec3 origin = player.getEyePosition().add(0, -0.2, 0);
-		for (double d = 1.0; d <= range; d += 0.8) {
+		for (double d = 1.0; d <= range; d += 0.6) {
 			Vec3 p = origin.add(dir.scale(d));
-			SkillVfx.spawn(lvl, particle, p.x, p.y, p.z, 6, 0.35, 0.35, 0.35, 0.03);
+			SkillVfx.spawn(lvl, particle, p.x, p.y, p.z, 8, 0.4, 0.4, 0.4, 0.04);
+			if (((int) d) % 3 == 0) {
+				SkillVfx.spawn(lvl, ParticleTypes.CLOUD, p.x, p.y, p.z, 4, 0.6, 0.6, 0.6, 0.02);
+			}
 		}
-		AABB box = new AABB(origin, origin.add(dir.scale(range))).inflate(1.5);
+		Vec3 tip = origin.add(dir.scale(range));
+		SkillVfx.spawn(lvl, ParticleTypes.EXPLOSION, tip.x, tip.y, tip.z, 2, 0.4, 0.4, 0.4, 0.0);
+		AABB box = new AABB(origin, tip).inflate(1.5);
 		for (Entity e : lvl.getEntities(player, box, ent -> ent instanceof LivingEntity && ent.isAlive() && !ent.isSpectator())) {
 			if (e instanceof LivingEntity living) {
 				living.hurtServer(lvl, player.damageSources().playerAttack(player), dmg);
 				living.push(dir.x * 1.6, 0.4, dir.z * 1.6);
+				SkillVfx.spawn(lvl, particle, living.getX(), living.getY() + 1.0, living.getZ(), 12, 0.4, 0.5, 0.4, 0.08);
 			}
 		}
 	}
@@ -207,7 +213,13 @@ public final class ExtraCharacterSkills {
 		ServerLevel lvl = player.level();
 		player.sendSystemMessage(Component.literal(msg));
 		lvl.playSound(null, player.getX(), player.getY(), player.getZ(), sound, SoundSource.PLAYERS, 1.2F, 0.9F);
-		SkillVfx.spawn(lvl, particle, player.getX(), player.getY() + 1.0, player.getZ(), 45, radius * 0.5, 0.8, radius * 0.5, 0.08);
+		for (int i = 0; i < 16; i++) {
+			double a = i * (Math.PI * 2.0 / 16.0);
+			double x = player.getX() + Math.cos(a) * (radius * 0.75);
+			double z = player.getZ() + Math.sin(a) * (radius * 0.75);
+			SkillVfx.spawn(lvl, particle, x, player.getY() + 1.0, z, 8, 0.3, 0.5, 0.3, 0.05);
+		}
+		SkillVfx.spawn(lvl, ParticleTypes.CLOUD, player.getX(), player.getY() + 0.5, player.getZ(), 20, radius * 0.4, 0.3, radius * 0.4, 0.08);
 		AABB box = player.getBoundingBox().inflate(radius, 2.5, radius);
 		for (Entity e : lvl.getEntities(player, box, ent -> ent instanceof LivingEntity && ent.isAlive() && !ent.isSpectator())) {
 			if (e instanceof LivingEntity living) {
@@ -225,14 +237,16 @@ public final class ExtraCharacterSkills {
 		player.push(dir.x * 2.2, 0.08, dir.z * 2.2);
 		lvl.playSound(null, player.getX(), player.getY(), player.getZ(),
 				SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, 1.2F, 1.2F);
-		for (double d = 0; d <= range; d += 0.8) {
+		for (double d = 0; d <= range; d += 0.5) {
 			Vec3 p = start.add(dir.scale(d));
-			SkillVfx.spawn(lvl, particle, p.x, p.y, p.z, 6, 0.3, 0.3, 0.3, 0.05);
+			SkillVfx.spawn(lvl, particle, p.x, p.y, p.z, 8, 0.35, 0.35, 0.35, 0.06);
+			SkillVfx.spawn(lvl, ParticleTypes.END_ROD, p.x, p.y, p.z, 2, 0.15, 0.15, 0.15, 0.02);
 		}
 		AABB box = new AABB(start, start.add(dir.scale(range))).inflate(1.5);
 		for (Entity e : lvl.getEntities(player, box, ent -> ent instanceof LivingEntity && ent.isAlive() && !ent.isSpectator())) {
 			if (e instanceof LivingEntity living) {
 				living.hurtServer(lvl, player.damageSources().playerAttack(player), dmg);
+				SkillVfx.spawn(lvl, particle, living.getX(), living.getY() + 1.0, living.getZ(), 10, 0.3, 0.4, 0.3, 0.08);
 			}
 		}
 	}
@@ -244,7 +258,12 @@ public final class ExtraCharacterSkills {
 		player.sendSystemMessage(Component.literal(msg));
 		player.addEffect(new MobEffectInstance(e1, 600, 1, false, false));
 		player.addEffect(new MobEffectInstance(e2, 600, 1, false, false));
-		SkillVfx.spawn(player.level(), particle, player.getX(), player.getY() + 1.0, player.getZ(), 35, 0.6, 0.8, 0.6, 0.08);
+		for (int i = 0; i < 12; i++) {
+			double a = i * (Math.PI * 2.0 / 12.0);
+			double x = player.getX() + Math.cos(a) * 1.2;
+			double z = player.getZ() + Math.sin(a) * 1.2;
+			SkillVfx.spawn(player.level(), particle, x, player.getY() + 0.3 + i * 0.15, z, 5, 0.15, 0.15, 0.15, 0.05);
+		}
 	}
 
 	private static void executeTeleport(ServerPlayer player) {
