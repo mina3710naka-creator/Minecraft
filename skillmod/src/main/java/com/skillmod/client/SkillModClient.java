@@ -21,11 +21,17 @@ public class SkillModClient implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
-		ParticleProviderRegistry.getInstance().register(ModParticles.HINOKAMI_SLASH, s -> new SkillParticle.Factory(s, 0.75F, 12));
-		ParticleProviderRegistry.getInstance().register(ModParticles.WATER_SLASH, s -> new SkillParticle.Factory(s, 0.7F, 12));
-		ParticleProviderRegistry.getInstance().register(ModParticles.THUNDER_SPARK, s -> new SkillParticle.Factory(s, 0.65F, 10));
-		ParticleProviderRegistry.getInstance().register(ModParticles.BLACK_FLASH, s -> new SkillParticle.Factory(s, 0.9F, 14));
-		ParticleProviderRegistry.getInstance().register(ModParticles.MURASAKI_ORB, s -> new SkillParticle.Factory(s, 1.3F, 18));
+		ParticleProviderRegistry.getInstance().register(ModParticles.HINOKAMI_SLASH, s -> new SkillParticle.Factory(s, 0.9F, 14));
+		ParticleProviderRegistry.getInstance().register(ModParticles.WATER_SLASH, s -> new SkillParticle.Factory(s, 0.85F, 14));
+		ParticleProviderRegistry.getInstance().register(ModParticles.THUNDER_SPARK, s -> new SkillParticle.Factory(s, 0.8F, 12));
+		ParticleProviderRegistry.getInstance().register(ModParticles.BLACK_FLASH, s -> new SkillParticle.Factory(s, 1.1F, 16));
+		ParticleProviderRegistry.getInstance().register(ModParticles.MURASAKI_ORB, s -> new SkillParticle.Factory(s, 1.5F, 20));
+		ParticleProviderRegistry.getInstance().register(ModParticles.GOMU_IMPACT, s -> new SkillParticle.Factory(s, 1.0F, 12));
+		ParticleProviderRegistry.getInstance().register(ModParticles.ZORO_SLASH, s -> new SkillParticle.Factory(s, 0.95F, 12));
+		ParticleProviderRegistry.getInstance().register(ModParticles.SANJI_FLAME, s -> new SkillParticle.Factory(s, 0.85F, 14));
+		ParticleProviderRegistry.getInstance().register(ModParticles.KI_BLAST, s -> new SkillParticle.Factory(s, 1.1F, 16));
+		ParticleProviderRegistry.getInstance().register(ModParticles.SUKUNA_SLASH, s -> new SkillParticle.Factory(s, 0.95F, 12));
+		ParticleProviderRegistry.getInstance().register(ModParticles.DOMAIN_AURA, s -> new SkillParticle.Factory(s, 1.0F, 20));
 
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			SkillMotionManager.tick();
@@ -59,9 +65,26 @@ public class SkillModClient implements ClientModInitializer {
 				try {
 					UUID uuid = UUID.fromString(payload.playerUuid());
 					SkillMotionManager.startMotion(uuid, payload.skillId(), payload.durationTicks());
+					var mc = Minecraft.getInstance();
+					if (mc.player != null && mc.player.getUUID().equals(uuid)) {
+						applyClientDash(mc.player, payload.skillId());
+					}
 				} catch (IllegalArgumentException ignored) {
 				}
 			});
 		});
+	}
+
+	private static void applyClientDash(net.minecraft.client.player.LocalPlayer player, String skillId) {
+		var dir = player.getLookAngle().normalize();
+		switch (skillId) {
+			case "gomu_gomu_no_rocket" -> player.push(dir.x * 2.1, 0.45, dir.z * 2.1);
+			case "hekireki_issen", "zenitsu_rokuren", "zenitsu_hachiren", "zenitsu_shinsoku", "zenitsu_honoikazuchi",
+				 "shishi_sonson", "goku_ryuken" -> player.push(dir.x * 2.3, 0.12, dir.z * 2.3);
+			case "oni_giri", "sanzen_sekai", "zoro_ushi_bari", "sanji_epaule", "mizu_seisei_ruten" ->
+				player.push(dir.x * 1.4, 0.1, dir.z * 1.4);
+			case "concasse" -> player.push(dir.x * 0.8, 0.75, dir.z * 0.8);
+			default -> {}
+		}
 	}
 }
