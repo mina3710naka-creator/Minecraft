@@ -98,6 +98,9 @@ public final class SkillBookData {
 		}
 		tag.put("equipped", equippedList);
 		tag.putString("selected", getSelected(book));
+		tag.putLong("cdEnd", state.cooldownEndTick);
+		tag.putLong("gear2End", state.gearSecondEndTick);
+		tag.putLong("diableEnd", state.diableJambeEndTick);
 		return tag;
 	}
 }

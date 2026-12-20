@@ -8,9 +8,13 @@ import com.skillmod.SkillBookData;
 import com.skillmod.SkillNet;
 
 import net.fabricmc.api.ClientModInitializer;
+import com.skillmod.SkillMod;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
+import net.minecraft.resources.Identifier;
 import net.minecraft.client.Minecraft;
 
 /**
@@ -32,6 +36,9 @@ public class SkillModClient implements ClientModInitializer {
 		ParticleProviderRegistry.getInstance().register(ModParticles.KI_BLAST, s -> new SkillParticle.Factory(s, 1.1F, 16));
 		ParticleProviderRegistry.getInstance().register(ModParticles.SUKUNA_SLASH, s -> new SkillParticle.Factory(s, 0.95F, 12));
 		ParticleProviderRegistry.getInstance().register(ModParticles.DOMAIN_AURA, s -> new SkillParticle.Factory(s, 1.0F, 20));
+
+		HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR,
+				Identifier.fromNamespaceAndPath(SkillMod.MOD_ID, "skill_hud"), SkillHud::render);
 
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			SkillMotionManager.tick();

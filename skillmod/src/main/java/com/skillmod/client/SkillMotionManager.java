@@ -56,28 +56,28 @@ public final class SkillMotionManager {
 		MOTIONS.put(JujutsuSkills.HACHI_FUGA_ID, ExtraSkillMotions.HACHI_FUGA);
 
 		// 追加45技の専用モーション割り当て
-		MOTIONS.put("gomu_gatling", new JetPistolMotion());
-		MOTIONS.put("gomu_whip", ExtraSkillMotions.CONCASSE);
-		MOTIONS.put("gomu_bell", ExtraSkillMotions.KOKUSEN);
-		MOTIONS.put("gomu_axe", ExtraSkillMotions.CONCASSE);
-		MOTIONS.put("gomu_elephant_gun", new GomuPistolMotion());
+		MOTIONS.put("gomu_gatling", ExtraSkillMotions2.GOMU_GATLING);
+		MOTIONS.put("gomu_whip", ExtraSkillMotions2.GOMU_WHIP);
+		MOTIONS.put("gomu_bell", ExtraSkillMotions2.GOMU_BELL);
+		MOTIONS.put("gomu_axe", ExtraSkillMotions2.GOMU_AXE);
+		MOTIONS.put("gomu_elephant_gun", ExtraSkillMotions2.ELEPHANT_GUN);
 
 		MOTIONS.put("zoro_pound_ho", ExtraSkillMotions.SHISHI_SONSON);
-		MOTIONS.put("zoro_tatsumaki", ExtraSkillMotions.SANZEN_SEKAI);
+		MOTIONS.put("zoro_tatsumaki", ExtraSkillMotions2.TATSUMAKI);
 		MOTIONS.put("zoro_ushi_bari", ExtraSkillMotions.ONI_GIRI);
 		MOTIONS.put("zoro_ashura", ExtraSkillMotions.SANZEN_SEKAI);
 		MOTIONS.put("zoro_daishinkan", ExtraSkillMotions.SHISHI_SONSON);
 
 		MOTIONS.put("sanji_collier", ExtraSkillMotions.CONCASSE);
 		MOTIONS.put("sanji_epaule", ExtraSkillMotions.CONCASSE);
-		MOTIONS.put("sanji_mouton", ExtraSkillMotions.DIABLE_JAMBE);
-		MOTIONS.put("sanji_spectre", ExtraSkillMotions.DIABLE_JAMBE);
+		MOTIONS.put("sanji_mouton", ExtraSkillMotions2.GOMU_WHIP);
+		MOTIONS.put("sanji_spectre", ExtraSkillMotions2.GOMU_AXE);
 		MOTIONS.put("sanji_flambage", ExtraSkillMotions.CONCASSE);
 
-		MOTIONS.put("goku_kaioken", new GearSecondMotion());
-		MOTIONS.put("goku_genkidama", ExtraSkillMotions.MURYOKUSHO);
+		MOTIONS.put("goku_kaioken", ExtraSkillMotions2.KAIOKEN);
+		MOTIONS.put("goku_genkidama", ExtraSkillMotions2.GENKIDAMA);
 		MOTIONS.put("goku_shunkan", ExtraSkillMotions.MURYOKUSHO);
-		MOTIONS.put("goku_taiyoken", ExtraSkillMotions.MURYOKUSHO);
+		MOTIONS.put("goku_taiyoken", ExtraSkillMotions2.TAIYOKEN);
 		MOTIONS.put("goku_ryuken", ExtraSkillMotions.KOKUSEN);
 
 		MOTIONS.put("tanjiro_minamo", ExtraSkillMotions.SHISHI_SONSON);
@@ -92,8 +92,8 @@ public final class SkillMotionManager {
 		MOTIONS.put("zenitsu_honoikazuchi", ExtraSkillMotions.HEKIREKI_ISSEN);
 		MOTIONS.put("zenitsu_ikaku", new GearSecondMotion());
 
-		MOTIONS.put("gojo_ao", ExtraSkillMotions.MURASAKI);
-		MOTIONS.put("gojo_aka", ExtraSkillMotions.MURASAKI);
+		MOTIONS.put("gojo_ao", ExtraSkillMotions2.GOJO_PALM);
+		MOTIONS.put("gojo_aka", ExtraSkillMotions2.GOJO_PALM);
 		MOTIONS.put("gojo_infinity", ExtraSkillMotions.MURYOKUSHO);
 		MOTIONS.put("gojo_murasaki_max", ExtraSkillMotions.MURASAKI);
 		MOTIONS.put("gojo_kokusen", ExtraSkillMotions.KOKUSEN);
@@ -101,12 +101,12 @@ public final class SkillMotionManager {
 		MOTIONS.put("itadori_keiteiken", ExtraSkillMotions.KOKUSEN);
 		MOTIONS.put("itadori_ren_kokusen", ExtraSkillMotions.KOKUSEN);
 		MOTIONS.put("itadori_kai", ExtraSkillMotions.MURASAKI);
-		MOTIONS.put("itadori_senketsu", new KamehamehaMotion());
+		MOTIONS.put("itadori_senketsu", ExtraSkillMotions2.SENKETSU);
 		MOTIONS.put("itadori_jump", new GearSecondMotion());
 
 		MOTIONS.put("sukuna_kai", ExtraSkillMotions.HACHI_FUGA);
 		MOTIONS.put("sukuna_kumo", ExtraSkillMotions.HACHI_FUGA);
-		MOTIONS.put("sukuna_fukuma", ExtraSkillMotions.MURYOKUSHO);
+		MOTIONS.put("sukuna_fukuma", ExtraSkillMotions2.FUKUMA);
 		MOTIONS.put("sukuna_sekai", ExtraSkillMotions.SHISHI_SONSON);
 		MOTIONS.put("sukuna_hanten", ExtraSkillMotions.MURYOKUSHO);
 	}

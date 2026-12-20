@@ -14,6 +14,9 @@ public final class ClientSkillState {
 	public static final Set<String> UNLOCKED_SKILLS = new HashSet<>();
 	public static final Set<String> EQUIPPED_SKILLS = new HashSet<>();
 	public static String SELECTED_SKILL = "";
+	public static long COOLDOWN_END_TICK = 0;
+	public static long GEAR2_END_TICK = 0;
+	public static long DIABLE_END_TICK = 0;
 
 	public static void updateFromTag(CompoundTag tag) {
 		UNLOCKED_SKILLS.clear();
@@ -31,6 +34,9 @@ public final class ClientSkillState {
 			}
 		}
 		SELECTED_SKILL = tag.getStringOr("selected", "");
+		COOLDOWN_END_TICK = tag.getLongOr("cdEnd", 0L);
+		GEAR2_END_TICK = tag.getLongOr("gear2End", 0L);
+		DIABLE_END_TICK = tag.getLongOr("diableEnd", 0L);
 	}
 
 	public static boolean isUnlocked(String skillId) {

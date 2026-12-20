@@ -1,10 +1,16 @@
 package com.skillmod;
 
+import java.io.File;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtAccounter;
+import net.minecraft.nbt.NbtIo;
+import net.minecraft.nbt.StringTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -25,6 +31,42 @@ public final class SkillDataManager {
 	}
 
 	private static final Map<UUID, PlayerState> STATES = new HashMap<>();
+	private static File saveFile;
+
+	public static void load(net.minecraft.server.MinecraftServer server) {
+		STATES.clear();
+		saveFile = server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve("skillmod_data.dat").toFile();
+		if (!saveFile.exists()) return;
+		try {
+			CompoundTag root = NbtIo.readCompressed(saveFile.toPath(), NbtAccounter.unlimitedHeap());
+			for (String key : root.keySet()) {
+				try {
+					UUID uuid = UUID.fromString(key);
+					PlayerState st = get(uuid);
+					ListTag list = root.getListOrEmpty(key);
+					for (int i = 0; i < list.size(); i++) {
+						String id = list.getStringOr(i, "");
+						if (!id.isEmpty()) st.unlockedSkills.add(id);
+					}
+				} catch (Exception ignored) {}
+			}
+		} catch (Exception ignored) {}
+	}
+
+	public static void saveAll() {
+		if (saveFile == null) return;
+		try {
+			CompoundTag root = new CompoundTag();
+			for (var entry : STATES.entrySet()) {
+				ListTag list = new ListTag();
+				for (String id : entry.getValue().unlockedSkills) {
+					list.add(StringTag.valueOf(id));
+				}
+				root.put(entry.getKey().toString(), list);
+			}
+			NbtIo.writeCompressed(root, saveFile.toPath());
+		} catch (Exception ignored) {}
+	}
 
 	public static PlayerState get(UUID uuid) {
 		return STATES.computeIfAbsent(uuid, k -> new PlayerState());
@@ -66,6 +108,7 @@ public final class SkillDataManager {
 		}
 
 		state.unlockedSkills.add(skillId);
+		saveAll();
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
 				SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.8F, 1.2F);
 		player.sendSystemMessage(Component.literal("§a技「" + skill.displayName() + "」を登録しました！（全本共通）"));
@@ -159,6 +202,7 @@ public final class SkillDataManager {
 		int motionDuration = isJetPistol ? 12 : skill.motionDurationTicks();
 
 		state.cooldownEndTick = gameTime + cd;
+		SkillNet.syncToPlayer(player);
 		SkillNet.broadcastMotion(player, motionId, motionDuration);
 		skill.executor().execute(player);
 		return true;

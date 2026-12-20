@@ -26,7 +26,7 @@ public final class ExtraCharacterSkills {
 		// ルフィ (+5)
 		reg("gomu_gatling", "ゴムゴムの銃乱打（ガトリング）", "両腕を高速で連続して伸ばし、前方の敵を連打で吹き飛ばす。", SkillCharacter.LUFFY,
 				List.of(new SkillCost(Items.SLIME_BALL, 12), new SkillCost(Items.IRON_INGOT, 6)), 70, 24,
-				p -> beamAttack(p, "§c「ゴムゴムの銃乱打（ガトリング）！！」", 10.0, 18.0F, ModParticles.GOMU_IMPACT, SoundEvents.PLAYER_ATTACK_STRONG));
+				p -> gatlingEffect(p, "§c「ゴムゴムの銃乱打（ガトリング）！！」", 10.0, 18.0F, ModParticles.GOMU_IMPACT));
 		reg("gomu_whip", "ゴムゴムの鞭（ウィップ）", "脚を長く伸ばして横薙ぎに振り回し、周囲の敵を一掃する。", SkillCharacter.LUFFY,
 				List.of(new SkillCost(Items.SLIME_BALL, 8), new SkillCost(Items.LEATHER_BOOTS, 1)), 55, 20,
 				p -> aoeAttack(p, "§c「ゴムゴムの鞭！！」", 5.0, 12.0F, ModParticles.GOMU_IMPACT, SoundEvents.PLAYER_ATTACK_SWEEP, false));
@@ -46,7 +46,7 @@ public final class ExtraCharacterSkills {
 				p -> beamAttack(p, "§2「百八煩悩鳳！！」", 16.0, 14.0F, ModParticles.ZORO_SLASH, SoundEvents.PLAYER_ATTACK_SWEEP));
 		reg("zoro_tatsumaki", "三刀流・龍巻き", "剣を振り回して巨大な竜巻を起こし、周囲の敵を巻き上げる。", SkillCharacter.ZORO,
 				List.of(new SkillCost(Items.IRON_SWORD, 2), new SkillCost(Items.FEATHER, 8)), 75, 24,
-				p -> aoeAttack(p, "§2「三刀流・龍巻き！！」", 5.5, 15.0F, ModParticles.ZORO_SLASH, SoundEvents.PLAYER_ATTACK_SWEEP, false));
+				p -> vortexEffect(p, "§2「三刀流・龍巻き！！」", 5.5, 15.0F, ModParticles.ZORO_SLASH));
 		reg("zoro_ushi_bari", "三刀流・牛針", "両腕を構えて前方へ連続突きを繰り出す。", SkillCharacter.ZORO,
 				List.of(new SkillCost(Items.IRON_SWORD, 2), new SkillCost(Items.IRON_INGOT, 4)), 60, 20,
 				p -> dashAttack(p, "§2「三刀流・牛針！！」", 10.0, 14.0F, ModParticles.ZORO_SLASH));
@@ -80,7 +80,7 @@ public final class ExtraCharacterSkills {
 				p -> buffSkill(p, "§c§l「界王拳！！」", MobEffects.STRENGTH, MobEffects.SPEED, ModParticles.HINOKAMI_SLASH));
 		reg("goku_genkidama", "元気玉", "巨大な光の玉を放ち、周囲を巻き込む大爆発を起こす。", SkillCharacter.GOKU,
 				List.of(new SkillCost(Items.GLOWSTONE, 4), new SkillCost(Items.DIAMOND, 2)), 140, 28,
-				p -> beamAttack(p, "§b§l「元気玉ーーーっ！！」", 22.0, 28.0F, ModParticles.KI_BLAST, SoundEvents.GENERIC_EXPLODE.value()));
+				p -> slamEffect(p, "§b§l「元気玉ーーーっ！！」", 10.0, 28.0F, ModParticles.KI_BLAST));
 		reg("goku_shunkan", "瞬間移動", "視線の先（最大16ブロック）へ一瞬でワープする。", SkillCharacter.GOKU,
 				List.of(new SkillCost(Items.ENDER_PEARL, 4), new SkillCost(Items.FEATHER, 4)), 60, 12,
 				ExtraCharacterSkills::executeTeleport);
@@ -128,7 +128,7 @@ public final class ExtraCharacterSkills {
 		// 五条悟 (+5)
 		reg("gojo_ao", "術式順転「蒼」", "強大な引力で前方の敵を引き寄せ、圧縮してダメージを与える。", SkillCharacter.GOJO,
 				List.of(new SkillCost(Items.LAPIS_LAZULI, 10), new SkillCost(Items.ENDER_PEARL, 2)), 70, 20,
-				p -> beamAttack(p, "§b「術式順転…『蒼』」", 16.0, 15.0F, ModParticles.KI_BLAST, SoundEvents.BEACON_ACTIVATE));
+				p -> pullEffect(p, "§b「術式順転…『蒼』」", 10.0, 15.0F, ModParticles.KI_BLAST));
 		reg("gojo_aka", "術式反転「赫」", "強烈な斥力で前方の敵を遥か彼方へ吹き飛ばす。", SkillCharacter.GOJO,
 				List.of(new SkillCost(Items.REDSTONE, 10), new SkillCost(Items.ENDER_PEARL, 2)), 75, 20,
 				p -> beamAttack(p, "§c「術式反転…『赫』」", 16.0, 17.0F, ModParticles.HINOKAMI_SLASH, SoundEvents.GENERIC_EXPLODE.value()));
@@ -180,6 +180,82 @@ public final class ExtraCharacterSkills {
 	private static void reg(String id, String name, String desc, SkillCharacter ch,
 			List<SkillCost> costs, int cd, int dur, SkillDefinition.SkillExecutor exec) {
 		SkillRegistry.registerSkill(new SkillDefinition(id, name, desc, ch, costs, cd, dur, exec));
+	}
+
+	private static void gatlingEffect(ServerPlayer player, String msg, double range, float dmg, ParticleOptions particle) {
+		player.sendSystemMessage(Component.literal(msg));
+		final int[] tick = { 0 };
+		SkillTickScheduler.schedule(0, () -> {
+			if (!player.isAlive() || player.isRemoved() || tick[0] >= 10) return false;
+			ServerLevel lvl = player.level();
+			Vec3 dir = player.getLookAngle().normalize();
+			Vec3 right = new Vec3(-dir.z, 0, dir.x).normalize();
+			for (int i = 0; i < 3; i++) {
+				double ox = (Math.random() - 0.5) * 2.2;
+				double oy = (Math.random() - 0.5) * 1.6;
+				Vec3 p = player.getEyePosition().add(dir.scale(2.0 + Math.random() * (range - 2.0))).add(right.scale(ox)).add(0, oy, 0);
+				SkillVfx.spawn(lvl, particle, p.x, p.y, p.z, 3, 0.15, 0.15, 0.15, 0.02);
+			}
+			lvl.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, 0.7F, 1.3F);
+			if (tick[0] == 5) {
+				AABB box = new AABB(player.getEyePosition(), player.getEyePosition().add(dir.scale(range))).inflate(2.0);
+				for (Entity e : lvl.getEntities(player, box, ent -> ent instanceof LivingEntity && ent.isAlive() && !ent.isSpectator())) {
+					if (e instanceof LivingEntity living) living.hurtServer(lvl, player.damageSources().playerAttack(player), dmg);
+				}
+			}
+			tick[0]++;
+			return tick[0] < 10;
+		});
+	}
+
+	private static void vortexEffect(ServerPlayer player, String msg, double radius, float dmg, ParticleOptions particle) {
+		player.sendSystemMessage(Component.literal(msg));
+		ServerLevel lvl = player.level();
+		lvl.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 1.3F, 0.8F);
+		for (int i = 0; i < 36; i++) {
+			double a = i * 0.45;
+			double r = 1.0 + (i / 36.0) * radius;
+			double y = player.getY() + 0.3 + (i / 36.0) * 5.0;
+			SkillVfx.spawn(lvl, particle, player.getX() + Math.cos(a) * r, y, player.getZ() + Math.sin(a) * r, 3, 0.1, 0.1, 0.1, 0.02);
+		}
+		AABB box = player.getBoundingBox().inflate(radius, 3.0, radius);
+		for (Entity e : lvl.getEntities(player, box, ent -> ent instanceof LivingEntity && ent.isAlive() && !ent.isSpectator())) {
+			if (e instanceof LivingEntity living) {
+				living.hurtServer(lvl, player.damageSources().playerAttack(player), dmg);
+				living.push(0, 0.8, 0);
+			}
+		}
+	}
+
+	private static void slamEffect(ServerPlayer player, String msg, double range, float dmg, ParticleOptions particle) {
+		player.sendSystemMessage(Component.literal(msg));
+		ServerLevel lvl = player.level();
+		Vec3 center = player.position().add(player.getLookAngle().normalize().scale(range));
+		for (double y = 10.0; y >= 0.5; y -= 1.0) {
+			SkillVfx.spawn(lvl, particle, center.x, center.y + y, center.z, 10, 1.2, 0.4, 1.2, 0.03);
+		}
+		lvl.playSound(null, center.x, center.y, center.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 1.6F, 0.7F);
+		SkillVfx.spawn(lvl, ParticleTypes.EXPLOSION_EMITTER, center.x, center.y + 1.0, center.z, 2, 0.5, 0.5, 0.5, 0);
+		AABB box = new AABB(center.x - 5.0, center.y - 2.0, center.z - 5.0, center.x + 5.0, center.y + 5.0, center.z + 5.0);
+		for (Entity e : lvl.getEntities(player, box, ent -> ent instanceof LivingEntity && ent.isAlive() && !ent.isSpectator())) {
+			if (e instanceof LivingEntity living) living.hurtServer(lvl, player.damageSources().playerAttack(player), dmg);
+		}
+	}
+
+	private static void pullEffect(ServerPlayer player, String msg, double range, float dmg, ParticleOptions particle) {
+		player.sendSystemMessage(Component.literal(msg));
+		ServerLevel lvl = player.level();
+		Vec3 center = player.getEyePosition().add(player.getLookAngle().normalize().scale(range));
+		lvl.playSound(null, center.x, center.y, center.z, SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.3F, 1.4F);
+		SkillVfx.spawn(lvl, particle, center.x, center.y, center.z, 40, 2.5, 2.5, 2.5, -0.15);
+		AABB box = new AABB(center.x - 6.0, center.y - 4.0, center.z - 6.0, center.x + 6.0, center.y + 4.0, center.z + 6.0);
+		for (Entity e : lvl.getEntities(player, box, ent -> ent instanceof LivingEntity && ent.isAlive() && !ent.isSpectator())) {
+			if (e instanceof LivingEntity living) {
+				living.hurtServer(lvl, player.damageSources().playerAttack(player), dmg);
+				Vec3 pull = center.subtract(living.position()).normalize().scale(1.6);
+				living.push(pull.x, pull.y + 0.3, pull.z);
+			}
+		}
 	}
 
 	private static void beamAttack(ServerPlayer player, String msg, double range, float dmg,
