@@ -80,6 +80,7 @@ public final class GokuSkills {
 				SkillVfx.spawn(lvl, ParticleTypes.END_ROD, pos.x, pos.y, pos.z, 6, 0.3, 0.3, 0.3, 0.02);
 				if (((int) d) % 4 == 0) {
 					SkillVfx.spawn(lvl, ParticleTypes.CLOUD, pos.x, pos.y, pos.z, 8, 0.9, 0.9, 0.9, 0.03);
+					SkillVfx.breakWeakBlocks(lvl, pos.x, pos.y, pos.z, 1, false);
 				}
 			}
 			Vec3 tip = origin.add(dir.scale(22.0));

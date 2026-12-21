@@ -151,7 +151,9 @@ public final class JujutsuSkills {
 			Vec3 hitPos = player.getEyePosition().add(dir.scale(2.5));
 
 			lvl.playSound(null, hitPos.x, hitPos.y, hitPos.z,
-					SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 1.0F, 1.5F);
+					SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 1.2F, 1.4F);
+			lvl.playSound(null, hitPos.x, hitPos.y, hitPos.z,
+					SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.PLAYERS, 0.8F, 1.8F);
 			SkillVfx.spawn(lvl, ModParticles.BLACK_FLASH, hitPos.x, hitPos.y, hitPos.z, 18, 0.6, 0.6, 0.6, 0.12);
 			SkillVfx.spawn(lvl, ParticleTypes.LARGE_SMOKE, hitPos.x, hitPos.y, hitPos.z, 15, 0.6, 0.6, 0.6, 0.08);
 			SkillVfx.spawn(lvl, ParticleTypes.FLAME, hitPos.x, hitPos.y, hitPos.z, 25, 0.6, 0.6, 0.6, 0.15);
@@ -162,6 +164,7 @@ public final class JujutsuSkills {
 			for (Entity e : lvl.getEntities(player, box, ent -> ent instanceof LivingEntity && ent.isAlive() && !ent.isSpectator())) {
 				if (e instanceof LivingEntity living) {
 					living.hurtServer(lvl, player.damageSources().playerAttack(player), 18.0F);
+					living.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 15, 5, false, false));
 					living.push(dir.x * 2.2, 0.5, dir.z * 2.2);
 				}
 			}

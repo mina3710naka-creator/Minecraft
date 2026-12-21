@@ -16,13 +16,13 @@ public final class KamehamehaMotion implements SkillMotion {
 	public void applyThirdPerson(HumanoidModel<?> model, HumanoidRenderState state, float elapsed, int total) {
 		if (elapsed < 18.0F) {
 			// 溜めポーズ: 腰を落とし、両腕を右腰の後ろに引く
-			float t = Mth.clamp(elapsed / 8.0F, 0.0F, 1.0F);
-			model.body.xRot = 0.25F * t;
-			model.body.yRot = -0.65F * t;
+			float t = Mth.clamp(elapsed / 6.0F, 0.0F, 1.0F);
+			model.body.xRot = 0.45F * t;
+			model.body.yRot = -0.95F * t;
 
-			model.rightArm.xRot = 0.65F * t;
-			model.rightArm.yRot = -0.6F * t;
-			model.rightArm.zRot = 0.3F * t;
+			model.rightArm.xRot = 0.9F * t;
+			model.rightArm.yRot = -0.85F * t;
+			model.rightArm.zRot = 0.45F * t;
 
 			model.leftArm.xRot = 0.45F * t;
 			model.leftArm.yRot = -0.85F * t;
@@ -33,7 +33,8 @@ public final class KamehamehaMotion implements SkillMotion {
 		} else if (elapsed < 30.0F) {
 			// 発射ポーズ: 両腕を真前に突き出す！
 			float t = Mth.clamp((elapsed - 18.0F) / 3.0F, 0.0F, 1.0F);
-			model.body.xRot = 0.15F;
+			float shake = (float) Math.sin(elapsed * 3.0F) * 0.06F;
+			model.body.xRot = 0.35F + shake;
 			model.body.yRot = 0.0F;
 
 			model.rightArm.xRot = -1.57F * t;

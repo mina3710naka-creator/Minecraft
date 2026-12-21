@@ -6,7 +6,8 @@
 	"client": [
 		"SkillHumanoidModelMixin",
 		"SkillFirstPersonMixin",
-		"SkillScrollMixin"
+		"SkillScrollMixin",
+		"SkillCameraMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

@@ -13,15 +13,15 @@ public final class ExtraSkillMotions {
 	public static final SkillMotion BAZOOKA = (model, state, elapsed, total) -> {
 		if (elapsed < 8.0F) {
 			float t = Mth.clamp(elapsed / 8.0F, 0.0F, 1.0F);
-			model.body.xRot = -0.15F * t;
-			model.rightArm.xRot = 1.4F * t;
-			model.leftArm.xRot = 1.4F * t;
-			model.rightArm.zRot = 0.25F * t;
-			model.leftArm.zRot = -0.25F * t;
+			model.body.xRot = -0.35F * t;
+			model.rightArm.xRot = 1.8F * t;
+			model.leftArm.xRot = 1.8F * t;
+			model.rightArm.zRot = 0.45F * t;
+			model.leftArm.zRot = -0.45F * t;
 		} else if (elapsed < 18.0F) {
 			float t = Mth.clamp((elapsed - 8.0F) / 3.0F, 0.0F, 1.0F);
-			float stretch = 1.0F + 4.5F * t;
-			model.body.xRot = 0.35F;
+			float stretch = 1.0F + 6.5F * t;
+			model.body.xRot = 0.55F;
 			model.rightArm.xRot = -1.57F;
 			model.leftArm.xRot = -1.57F;
 			model.rightArm.yScale = stretch;
@@ -48,10 +48,10 @@ public final class ExtraSkillMotions {
 	/** ゴムゴムの風船: 胴体が大きく膨らむ */
 	public static final SkillMotion BALLOON = (model, state, elapsed, total) -> {
 		float t = elapsed < 12.0F ? Mth.clamp(elapsed / 5.0F, 0.0F, 1.0F) : 1.0F - Mth.clamp((elapsed - 12.0F) / 12.0F, 0.0F, 1.0F);
-		model.body.xScale = 1.0F + 1.6F * t;
-		model.body.zScale = 1.0F + 1.8F * t;
-		model.rightArm.zRot = 0.85F * t;
-		model.leftArm.zRot = -0.85F * t;
+		model.body.xScale = 1.0F + 2.4F * t;
+		model.body.zScale = 1.0F + 2.6F * t;
+		model.rightArm.zRot = 1.2F * t;
+		model.leftArm.zRot = -1.2F * t;
 	};
 
 	/** ヒノカミ神楽・円舞: 振りかぶりから斜め一閃に円を描くように斬り抜く全身モーション */
@@ -59,13 +59,13 @@ public final class ExtraSkillMotions {
 		if (elapsed < 5.0F) {
 			// 振りかぶり
 			float t = Mth.clamp(elapsed / 5.0F, 0.0F, 1.0F);
-			model.body.xRot = -0.15F * t;
-			model.body.yRot = -0.6F * t;
-			model.head.yRot = -0.3F * t;
+			model.body.xRot = -0.25F * t;
+			model.body.yRot = -0.95F * t;
+			model.head.yRot = -0.45F * t;
 
-			model.rightArm.xRot = -2.6F * t;
-			model.rightArm.yRot = -0.5F * t;
-			model.rightArm.zRot = 0.6F * t;
+			model.rightArm.xRot = -2.9F * t;
+			model.rightArm.yRot = -0.7F * t;
+			model.rightArm.zRot = 0.85F * t;
 
 			model.leftArm.xRot = -0.9F * t;
 			model.leftArm.yRot = 0.5F * t;
@@ -77,13 +77,13 @@ public final class ExtraSkillMotions {
 			float t = Mth.clamp((elapsed - 5.0F) / 10.0F, 0.0F, 1.0F);
 			float swing = (float) Math.sin(t * Math.PI * 0.5);
 
-			model.body.xRot = -0.15F + 0.55F * swing;
-			model.body.yRot = -0.6F + 1.5F * swing;
-			model.head.yRot = -0.3F + 0.8F * swing;
+			model.body.xRot = -0.25F + 0.8F * swing;
+			model.body.yRot = -0.95F + 2.2F * swing;
+			model.head.yRot = -0.45F + 1.1F * swing;
 
-			model.rightArm.xRot = -2.6F + 3.2F * swing;
-			model.rightArm.yRot = -0.5F + 1.6F * swing;
-			model.rightArm.zRot = 0.6F - 1.2F * swing;
+			model.rightArm.xRot = -2.9F + 3.8F * swing;
+			model.rightArm.yRot = -0.7F + 2.0F * swing;
+			model.rightArm.zRot = 0.85F - 1.6F * swing;
 
 			model.leftArm.xRot = -0.9F + 1.4F * swing;
 			model.leftArm.zRot = -0.4F * swing;
@@ -104,12 +104,12 @@ public final class ExtraSkillMotions {
 
 	/** 水の呼吸・生生流転: 連続斬りの前進モーション */
 	public static final SkillMotion SEISEI_RUTEN = (model, state, elapsed, total) -> {
-		float swing = (float) Math.sin(elapsed * 0.9F);
-		model.body.xRot = 0.25F;
-		model.body.yRot = swing * 0.6F;
-		model.rightArm.xRot = -1.3F + swing * 0.8F;
-		model.rightArm.yRot = swing * 0.5F;
-		model.leftArm.xRot = -0.7F;
+		float swing = (float) Math.sin(elapsed * 1.1F);
+		model.body.xRot = 0.4F;
+		model.body.yRot = swing * 0.95F;
+		model.rightArm.xRot = -1.4F + swing * 1.1F;
+		model.rightArm.yRot = swing * 0.8F;
+		model.leftArm.xRot = -0.9F;
 	};
 
 	/** 水の呼吸・滝壺: 振り上げて叩きつける */
@@ -130,15 +130,15 @@ public final class ExtraSkillMotions {
 	public static final SkillMotion HEKIREKI_ISSEN = (model, state, elapsed, total) -> {
 		if (elapsed < 5.0F) {
 			// 低い居合の構え（左手で鞘、右手で柄）
-			model.body.xRot = 0.65F;
-			model.body.yRot = -0.35F;
-			model.head.xRot = -0.35F;
-			model.rightArm.xRot = 0.45F;
-			model.rightArm.yRot = -0.45F;
-			model.leftArm.xRot = -0.35F;
-			model.leftArm.yRot = 0.65F;
-			model.rightLeg.xRot = -0.7F;
-			model.leftLeg.xRot = 0.7F;
+			model.body.xRot = 0.85F;
+			model.body.yRot = -0.65F;
+			model.head.xRot = -0.5F;
+			model.rightArm.xRot = 0.65F;
+			model.rightArm.yRot = -0.65F;
+			model.leftArm.xRot = -0.45F;
+			model.leftArm.yRot = 0.85F;
+			model.rightLeg.xRot = -0.95F;
+			model.leftLeg.xRot = 0.95F;
 		} else {
 			float remain = 1.0F - Mth.clamp((elapsed - 5.0F) / 11.0F, 0.0F, 1.0F);
 			model.body.xRot = 0.7F * remain;
@@ -169,13 +169,13 @@ public final class ExtraSkillMotions {
 	public static final SkillMotion KOKUSEN = (model, state, elapsed, total) -> {
 		if (elapsed < 4.0F) {
 			float t = elapsed / 4.0F;
-			model.body.yRot = -0.5F * t;
-			model.rightArm.xRot = 1.1F * t;
+			model.body.yRot = -0.9F * t;
+			model.rightArm.xRot = 1.6F * t;
 		} else {
 			float remain = 1.0F - Mth.clamp((elapsed - 4.0F) / 14.0F, 0.0F, 1.0F);
-			model.body.yRot = 0.4F * remain;
-			model.body.xRot = 0.3F * remain;
-			model.rightArm.xRot = -1.57F * remain;
+			model.body.yRot = 0.75F * remain;
+			model.body.xRot = 0.5F * remain;
+			model.rightArm.xRot = -1.6F * remain;
 		}
 	};
 

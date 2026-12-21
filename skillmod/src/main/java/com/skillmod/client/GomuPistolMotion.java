@@ -20,12 +20,12 @@ public final class GomuPistolMotion implements SkillMotion {
 			float t = Mth.clamp(elapsed / 5.0F, 0.0F, 1.0F);
 			float ease = t * t;
 
-			model.body.yRot = -0.55F * ease;
-			model.body.xRot = 0.12F * ease;
+			model.body.yRot = -0.95F * ease;
+			model.body.xRot = 0.25F * ease;
 
-			model.rightArm.xRot = 1.2F * ease;
-			model.rightArm.yRot = -0.35F * ease;
-			model.rightArm.zRot = 0.25F * ease;
+			model.rightArm.xRot = 1.6F * ease;
+			model.rightArm.yRot = -0.5F * ease;
+			model.rightArm.zRot = 0.4F * ease;
 
 			model.leftArm.xRot = -0.85F * ease;
 			model.leftArm.yRot = 0.3F * ease;
@@ -36,11 +36,11 @@ public final class GomuPistolMotion implements SkillMotion {
 		} else if (elapsed < 14.0F) {
 			float t = Mth.clamp((elapsed - 5.0F) / 9.0F, 0.0F, 1.0F);
 			float stretchProgress = Mth.clamp(t / 0.45F, 0.0F, 1.0F);
-			float stretch = 1.0F + 5.5F * (float) Math.sin(stretchProgress * Math.PI * 0.5);
+			float stretch = 1.0F + 7.5F * (float) Math.sin(stretchProgress * Math.PI * 0.5);
 
-			model.body.yRot = 0.35F;
-			model.body.xRot = 0.28F;
-			model.head.xRot = -0.15F;
+			model.body.yRot = 0.75F;
+			model.body.xRot = 0.48F;
+			model.head.xRot = -0.25F;
 
 			model.rightArm.xRot = -1.57F + model.body.xRot * 0.3F;
 			model.rightArm.yRot = 0.0F;

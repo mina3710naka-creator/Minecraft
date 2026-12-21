@@ -11,13 +11,13 @@ public final class ExtraSkillMotions2 {
 
 	/** ゴムゴムのガトリング: 左右の腕が超高速で交互に伸び縮みする連打 */
 	public static final SkillMotion GOMU_GATLING = (model, state, elapsed, total) -> {
-		model.body.xRot = 0.25F;
-		float waveR = (float) Math.sin(elapsed * 2.2F);
-		float waveL = (float) Math.sin(elapsed * 2.2F + Math.PI);
+		model.body.xRot = 0.35F;
+		float waveR = (float) Math.sin(elapsed * 2.6F);
+		float waveL = (float) Math.sin(elapsed * 2.6F + Math.PI);
 		model.rightArm.xRot = -1.57F;
 		model.leftArm.xRot = -1.57F;
-		model.rightArm.yScale = 1.0F + Math.max(0.0F, waveR) * 4.5F;
-		model.leftArm.yScale = 1.0F + Math.max(0.0F, waveL) * 4.5F;
+		model.rightArm.yScale = 1.0F + Math.max(0.0F, waveR) * 6.5F;
+		model.leftArm.yScale = 1.0F + Math.max(0.0F, waveL) * 6.5F;
 	};
 
 	/** ゴムゴムの鞭: 体を1回転させながら右脚を水平に長く伸ばす */
@@ -25,7 +25,7 @@ public final class ExtraSkillMotions2 {
 		float t = Mth.clamp(elapsed / total, 0.0F, 1.0F);
 		model.body.yRot = t * (float) (Math.PI * 2.0);
 		model.rightLeg.xRot = -1.57F;
-		model.rightLeg.yScale = 1.0F + (float) Math.sin(t * Math.PI) * 4.0F;
+		model.rightLeg.yScale = 1.0F + (float) Math.sin(t * Math.PI) * 6.0F;
 	};
 
 	/** ゴムゴムの鐘: 頭を後ろに引いてから前に突き出す */
@@ -68,9 +68,9 @@ public final class ExtraSkillMotions2 {
 			float remain = 1.0F - Mth.clamp((elapsed - 7.0F) / 17.0F, 0.0F, 1.0F);
 			model.body.yRot = 0.4F * remain;
 			model.rightArm.xRot = -1.57F * remain;
-			model.rightArm.xScale = 1.0F + 1.8F * remain;
-			model.rightArm.zScale = 1.0F + 1.8F * remain;
-			model.rightArm.yScale = 1.0F + 4.0F * remain;
+			model.rightArm.xScale = 1.0F + 2.5F * remain;
+			model.rightArm.zScale = 1.0F + 2.5F * remain;
+			model.rightArm.yScale = 1.0F + 5.5F * remain;
 		}
 	};
 

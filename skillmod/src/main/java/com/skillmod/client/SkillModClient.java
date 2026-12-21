@@ -22,6 +22,17 @@ import net.minecraft.client.Minecraft;
 public class SkillModClient implements ClientModInitializer {
 
 	private boolean wasAttackDown = false;
+	private static int shakeTicks = 0;
+	private static float shakePower = 0.0F;
+
+	public static void triggerCameraShake(int ticks, float power) {
+		shakeTicks = Math.max(shakeTicks, ticks);
+		shakePower = Math.max(shakePower, power);
+	}
+
+	public static float getCameraShake() {
+		return shakeTicks > 0 ? shakePower * (shakeTicks / 10.0F) : 0.0F;
+	}
 
 	@Override
 	public void onInitializeClient() {
@@ -42,6 +53,7 @@ public class SkillModClient implements ClientModInitializer {
 
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			SkillMotionManager.tick();
+			if (shakeTicks > 0) shakeTicks--;
 			if (client.player != null && client.gui.screen() == null) {
 				boolean attackDown = client.options.keyAttack.isDown();
 				if (attackDown && !wasAttackDown && !SkillBookData.findHeldBook(client.player).isEmpty()) {
@@ -75,6 +87,7 @@ public class SkillModClient implements ClientModInitializer {
 					var mc = Minecraft.getInstance();
 					if (mc.player != null && mc.player.getUUID().equals(uuid)) {
 						applyClientDash(mc.player, payload.skillId());
+						triggerCameraShake(8, 2.2F);
 					}
 				} catch (IllegalArgumentException ignored) {
 				}
