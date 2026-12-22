@@ -98,12 +98,15 @@ public class SkillModClient implements ClientModInitializer {
 	private static void applyClientDash(net.minecraft.client.player.LocalPlayer player, String skillId) {
 		var dir = player.getLookAngle().normalize();
 		switch (skillId) {
-			case "gomu_gomu_no_rocket" -> player.push(dir.x * 2.1, 0.45, dir.z * 2.1);
+			case "gomu_gomu_no_rocket" -> player.push(dir.x * 2.1, 0.55, dir.z * 2.1);
 			case "hekireki_issen", "zenitsu_rokuren", "zenitsu_hachiren", "zenitsu_shinsoku", "zenitsu_honoikazuchi",
 				 "shishi_sonson", "goku_ryuken" -> player.push(dir.x * 2.3, 0.12, dir.z * 2.3);
 			case "oni_giri", "sanzen_sekai", "zoro_ushi_bari", "sanji_epaule", "mizu_seisei_ruten" ->
 				player.push(dir.x * 1.4, 0.1, dir.z * 1.4);
-			case "concasse" -> player.push(dir.x * 0.8, 0.75, dir.z * 0.8);
+			case "concasse", "sanji_spectre", "tanjiro_mizuguruma" -> player.push(dir.x * 0.7, 0.85, dir.z * 0.7);
+			case "mizu_takitsubo", "gomu_axe", "tanjiro_hekira" -> player.push(dir.x * 0.45, 0.75, dir.z * 0.45);
+			case "itadori_jump" -> player.push(dir.x * 1.2, 0.95, dir.z * 1.2);
+			case "sanji_mouton" -> player.push(dir.x * 0.9, 0.5, dir.z * 0.9);
 			default -> {}
 		}
 	}
