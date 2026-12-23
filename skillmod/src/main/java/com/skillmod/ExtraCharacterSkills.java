@@ -279,7 +279,7 @@ public final class ExtraCharacterSkills {
 			if (e instanceof LivingEntity living) {
 				living.hurtServer(lvl, player.damageSources().playerAttack(player), dmg);
 				living.push(dir.x * 1.6, 0.4, dir.z * 1.6);
-				SkillVfx.spawn(lvl, particle, living.getX(), living.getY() + 1.0, living.getZ(), 12, 0.4, 0.5, 0.4, 0.08);
+				SkillVfx.hitImpact(lvl, living, particle, dmg >= 18.0F);
 			}
 		}
 	}
@@ -301,6 +301,7 @@ public final class ExtraCharacterSkills {
 			if (e instanceof LivingEntity living) {
 				living.hurtServer(lvl, player.damageSources().playerAttack(player), dmg);
 				if (ignite) living.igniteForSeconds(5);
+				SkillVfx.hitImpact(lvl, living, particle, dmg >= 18.0F);
 			}
 		}
 	}
@@ -310,6 +311,7 @@ public final class ExtraCharacterSkills {
 		player.sendSystemMessage(Component.literal(msg));
 		Vec3 dir = player.getLookAngle().normalize();
 		Vec3 start = player.position().add(0, 1.0, 0);
+		SkillVfx.stepDust(lvl, player);
 		player.push(dir.x * 2.2, 0.08, dir.z * 2.2);
 		lvl.playSound(null, player.getX(), player.getY(), player.getZ(),
 				SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, 1.2F, 1.2F);
@@ -322,7 +324,7 @@ public final class ExtraCharacterSkills {
 		for (Entity e : lvl.getEntities(player, box, ent -> ent instanceof LivingEntity && ent.isAlive() && !ent.isSpectator())) {
 			if (e instanceof LivingEntity living) {
 				living.hurtServer(lvl, player.damageSources().playerAttack(player), dmg);
-				SkillVfx.spawn(lvl, particle, living.getX(), living.getY() + 1.0, living.getZ(), 10, 0.3, 0.4, 0.3, 0.08);
+				SkillVfx.hitImpact(lvl, living, particle, dmg >= 18.0F);
 			}
 		}
 	}

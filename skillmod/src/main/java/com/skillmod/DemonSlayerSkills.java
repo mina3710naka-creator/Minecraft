@@ -96,6 +96,10 @@ public final class DemonSlayerSkills {
 				return false;
 			}
 			ServerLevel l = player.level();
+			if (tick[0] == 0) {
+				SkillVfx.stepDust(l, player);
+				SkillVfx.swordTrail(l, player, ModParticles.HINOKAMI_SLASH, false);
+			}
 			double baseAngle = tick[0] * (Math.PI * 2.0 / 12.0);
 			// 円を描くように時間差で炎の斬撃と火の粉を発生させる
 			for (int k = 0; k < 4; k++) {
@@ -206,6 +210,8 @@ public final class DemonSlayerSkills {
 			ServerLevel l = player.level();
 			Vec3 dir = player.getLookAngle().normalize();
 			Vec3 start = player.position().add(0, 1.0, 0);
+			SkillVfx.stepDust(l, player);
+			SkillVfx.swordTrail(l, player, ModParticles.THUNDER_SPARK, false);
 			Vec3 dash = new Vec3(dir.x, 0.08, dir.z).normalize().scale(2.6);
 			player.push(dash.x, dash.y, dash.z);
 

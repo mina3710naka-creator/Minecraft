@@ -83,6 +83,8 @@ public final class OnePieceExtrasSkills {
 					SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 1.3F, 0.85F);
 
 			Vec3 center = player.getEyePosition().add(dir.scale(2.5));
+			SkillVfx.stepDust(lvl, player);
+			SkillVfx.swordTrail(lvl, player, ModParticles.ZORO_SLASH, true);
 			SkillVfx.spawn(lvl, ParticleTypes.SWEEP_ATTACK, center.x, center.y, center.z, 6, 1.0, 0.8, 1.0, 0);
 			SkillVfx.spawn(lvl, ParticleTypes.CRIT, center.x, center.y, center.z, 20, 1.2, 0.8, 1.2, 0.2);
 
@@ -108,6 +110,7 @@ public final class OnePieceExtrasSkills {
 					SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 1.2F, 1.1F + step[0] * 0.1F);
 
 			Vec3 p = player.position().add(0, 1.0, 0).add(dir.scale(2.0));
+			SkillVfx.swordTrail(lvl, player, ModParticles.ZORO_SLASH, true);
 			SkillVfx.spawn(lvl, ParticleTypes.SWEEP_ATTACK, p.x, p.y, p.z, 5, 1.5, 1.0, 1.5, 0);
 			SkillVfx.spawn(lvl, ParticleTypes.CLOUD, p.x, p.y, p.z, 8, 1.2, 0.8, 1.2, 0.05);
 
@@ -129,6 +132,8 @@ public final class OnePieceExtrasSkills {
 			ServerLevel lvl = player.level();
 			Vec3 dir = player.getLookAngle().normalize();
 			Vec3 start = player.position().add(0, 1.0, 0);
+			SkillVfx.stepDust(lvl, player);
+			SkillVfx.swordTrail(lvl, player, ModParticles.ZORO_SLASH, false);
 			player.push(dir.x * 2.4, 0.08, dir.z * 2.4);
 			lvl.playSound(null, player.getX(), player.getY(), player.getZ(),
 					SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, 1.4F, 1.3F);
