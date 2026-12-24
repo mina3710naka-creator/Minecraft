@@ -15,6 +15,23 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
  */
 public final class SkillHud {
 
+	private static String cutinName = "";
+	private static int cutinColor = 0xFFFFFFFF;
+	private static int cutinTicks = 0;
+
+	public static void triggerCutin(String skillId) {
+		SkillDefinition def = SkillRegistry.getSkill(skillId);
+		if (def != null) {
+			cutinName = def.displayName();
+			cutinColor = def.character().themeColor();
+			cutinTicks = 28;
+		}
+	}
+
+	public static void tickCutin() {
+		if (cutinTicks > 0) cutinTicks--;
+	}
+
 	public static void render(GuiGraphicsExtractor g, DeltaTracker delta) {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.player == null || mc.gui.screen() != null) {
@@ -28,7 +45,21 @@ public final class SkillHud {
 		List<String> equipped = SkillBookData.getUnlocked(book);
 		String selected = SkillBookData.getSelected(book);
 
+		int screenW = mc.getWindow().getGuiScaledWidth();
 		int screenH = mc.getWindow().getGuiScaledHeight();
+
+		// 技名カットイン演出（画面中央上部）
+		if (cutinTicks > 0 && !cutinName.isEmpty()) {
+			int alpha = cutinTicks < 8 ? (int) (255 * (cutinTicks / 8.0F)) : 255;
+			int bgCol = (Math.min(180, alpha) << 24) | 0x0D0D12;
+			int barCol = (alpha << 24) | (cutinColor & 0x00FFFFFF);
+			int textCol = (alpha << 24) | 0xFFFFFF;
+			int cy = screenH / 4;
+			g.fill(screenW / 2 - 110, cy - 14, screenW / 2 + 110, cy + 14, bgCol);
+			g.fill(screenW / 2 - 110, cy - 14, screenW / 2 - 106, cy + 14, barCol);
+			g.fill(screenW / 2 + 106, cy - 14, screenW / 2 + 110, cy + 14, barCol);
+			g.centeredText(mc.font, "§l" + cutinName, screenW / 2, cy - 4, textCol);
+		}
 		int x = 10;
 		int y = screenH - 58;
 		int boxW = 190;

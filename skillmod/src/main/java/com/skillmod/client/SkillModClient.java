@@ -53,6 +53,7 @@ public class SkillModClient implements ClientModInitializer {
 
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			SkillMotionManager.tick();
+			SkillHud.tickCutin();
 			if (shakeTicks > 0) shakeTicks--;
 			if (client.player != null && client.gui.screen() == null) {
 				boolean attackDown = client.options.keyAttack.isDown();
@@ -88,6 +89,7 @@ public class SkillModClient implements ClientModInitializer {
 					if (mc.player != null && mc.player.getUUID().equals(uuid)) {
 						applyClientDash(mc.player, payload.skillId());
 						triggerCameraShake(8, 2.2F);
+						SkillHud.triggerCutin(payload.skillId());
 					}
 				} catch (IllegalArgumentException ignored) {
 				}

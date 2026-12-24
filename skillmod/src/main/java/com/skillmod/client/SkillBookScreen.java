@@ -111,6 +111,22 @@ public class SkillBookScreen extends Screen {
 			skillY += 90;
 		}
 
+		// 下部: セット中の6スロット直接表示（クリックで解除）
+		int slotX = left + 10;
+		int slotY = top + panelH - 52;
+		int idx = 0;
+		for (String eqId : ClientSkillState.EQUIPPED_SKILLS) {
+			if (idx >= 6) break;
+			SkillDefinition eq = SkillRegistry.getSkill(eqId);
+			String sName = eq != null ? eq.displayName() : eqId;
+			if (sName.length() > 6) sName = sName.substring(0, 6);
+			this.addRenderableWidget(Button.builder(Component.literal("× " + sName), btn -> {
+				ClientPlayNetworking.send(new SkillNet.SelectSkillPayload(eqId));
+			}).bounds(slotX, slotY, 58, 18).build());
+			slotX += 60;
+			idx++;
+		}
+
 		if (skillPage > 0) {
 			this.addRenderableWidget(Button.builder(Component.literal("< 前へ"), btn -> {
 				skillPage--;

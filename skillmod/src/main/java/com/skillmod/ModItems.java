@@ -34,10 +34,21 @@ public final class ModItems {
 	public static final Item ITADORI_BOOK = registerBook("itadori_book", null, SkillCharacter.ITADORI.id());
 	public static final Item SUKUNA_BOOK = registerBook("sukuna_book", null, SkillCharacter.SUKUNA.id());
 
-	public static final Item NICHIRIN_TANJIRO = registerBook("nichirin_tanjiro", null, SkillCharacter.TANJIRO.id());
-	public static final Item NICHIRIN_ZENITSU = registerBook("nichirin_zenitsu", null, SkillCharacter.ZENITSU.id());
-	public static final Item ZORO_WADO = registerBook("zoro_wado", null, SkillCharacter.ZORO.id());
-	public static final Item ZORO_ENMA = registerBook("zoro_enma", null, SkillCharacter.ZORO.id());
+	public static final Item NICHIRIN_TANJIRO = registerKatana("nichirin_tanjiro", SkillCharacter.TANJIRO.id(), 7.0F);
+	public static final Item NICHIRIN_ZENITSU = registerKatana("nichirin_zenitsu", SkillCharacter.ZENITSU.id(), 7.0F);
+	public static final Item ZORO_WADO = registerKatana("zoro_wado", SkillCharacter.ZORO.id(), 7.5F);
+	public static final Item ZORO_ENMA = registerKatana("zoro_enma", SkillCharacter.ZORO.id(), 8.5F);
+
+	private static Item registerKatana(String name, String characterFilter, float attackDamage) {
+		Identifier id = Identifier.fromNamespaceAndPath(SkillMod.MOD_ID, name);
+		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, id);
+		Item.Properties props = new Item.Properties()
+				.setId(key)
+				.stacksTo(1)
+				.rarity(Rarity.EPIC)
+				.sword(net.minecraft.world.item.ToolMaterial.DIAMOND, attackDamage - 4.0F, -2.2F);
+		return Registry.register(BuiltInRegistries.ITEM, key, new SkillBookItem(props, null, characterFilter));
+	}
 
 	private static Item registerBook(String name, String animeFilter, String characterFilter) {
 		Identifier id = Identifier.fromNamespaceAndPath(SkillMod.MOD_ID, name);
